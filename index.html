@@ -3,47 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Color Paisa - Under Maintenance</title>
+  <title>Color Paisa - Sort & Earn</title>
   <script src="https://telegram.org"></script>
+  <script src='//://libtl.com' data-zone='12356158' data-sdk='show_12356158'></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #1f1147 0%, #090514 85%);
-      color: #ffffff;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-    }
-    .card {
-      background: #170e2e;
-      border: 1.5px solid #3c2673;
-      border-radius: 24px;
-      padding: 32px 24px;
-      max-width: 360px;
-      width: 100%;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-    .icon { font-size: 56px; margin-bottom: 14px; }
-    h1 { color: #fbbf24; font-size: 22px; font-weight: 900; margin-bottom: 12px; letter-spacing: 0.4px; }
-    p { color: #e9d5ff; font-size: 14px; line-height: 1.6; margin-bottom: 14px; }
-    .highlight { color: #38bdf8; font-weight: 800; }
-    .sign { margin-top: 20px; color: #a78bfa; font-size: 15px; font-weight: 800; font-style: italic; }
+    :root { --bg:#090514; --card:#170e2e; --border:#3c2673; --gold:#fbbf24; --cyan:#38bdf8; --pink:#ec4899; --green:#10b981; --muted:#a78bfa; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; -webkit-tap-highlight-color:transparent; user-select:none; }
+    body { background:radial-gradient(circle at top,#1f1147 0%,var(--bg) 80%); color:#fff; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(9,5,20,0.92); border-bottom:1px solid var(--border); z-index:10; }
+    .brand { font-weight:900; font-size:15px; background:linear-gradient(90deg,#fbbf24,#f472b6,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stats { display:flex; gap:8px; }
+    .pill { background:var(--card); border:1px solid var(--border); padding:5px 11px; border-radius:20px; font-size:12px; font-weight:800; display:flex; align-items:center; gap:5px; }
+    .pill.wallet { background:linear-gradient(180deg,#291d06,#171003); border:1.5px solid var(--gold); color:var(--gold); box-shadow:0 0 12px rgba(251,191,36,.3); cursor:pointer; }
+    .screen { flex:1; overflow-y:auto; padding:14px 14px 85px; display:none; flex-direction:column; align-items:center; }
+    .screen.active { display:flex; }
+    .streak-bar { width:100%; max-width:420px; background:linear-gradient(135deg,#25134d,#160b30); border:1.5px solid #5b37b0; border-radius:18px; padding:10px 12px; margin-bottom:12px; }
+    .streak-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; font-weight:800; }
+    .streak-days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+    .s-day { background:#110824; border:1px solid #352066; border-radius:10px; padding:6px 2px; text-align:center; font-size:10px; font-weight:800; color:#8b75c4; }
+    .s-day.done { background:rgba(16,185,129,0.2); border-color:var(--green); color:#6ee7b7; }
+    .s-day.today { background:linear-gradient(180deg,#f59e0b,#b45309); border-color:#fde68a; color:#fff; animation:pulse 1.5s infinite; cursor:pointer; }
+    .map-path { width:100%; max-width:360px; display:flex; flex-direction:column; align-items:center; gap:18px; padding:10px 0 30px; position:relative; }
+    .map-node { width:64px; height:64px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:16px; border:3px solid #3c2673; background:#190f33; color:#7c65b8; position:relative; box-shadow:0 6px 0 #0c061c; }
+    .map-node.unlocked { background:linear-gradient(180deg,#10b981,#047857); border-color:#6ee7b7; color:#fff; box-shadow:0 6px 0 #064e3b; opacity:0.85; }
+    .map-node.current { background:linear-gradient(180deg,#fbbf24,#d97706); border-color:#fef08a; color:#1f1100; transform:scale(1.12); box-shadow:0 6px 0 #78350f,0 0 20px rgba(251,191,36,0.5); cursor:pointer; }
+    .map-node.milestone::after { content:'🎁'; position:absolute; top:-10px; right:-8px; font-size:16px; }
+    .game-head { width:100%; max-width:420px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .btn-sm { background:var(--card); border:1px solid var(--border); color:#fff; padding:7px 12px; border-radius:12px; font-size:12px; font-weight:800; cursor:pointer; }
+    .tubes-area { flex:1; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:16px 14px; max-width:400px; width:100%; padding:10px 0; }
+    .tube { width:44px; height:152px; border:2.5px solid rgba(255,255,255,0.45); border-top:none; border-radius:4px 4px 22px 22px; background:linear-gradient(90deg,rgba(255,255,255,0.14),rgba(255,255,255,0.03) 45%,rgba(255,255,255,0.12)); display:flex; flex-direction:column-reverse; padding:3px; gap:2px; position:relative; transition:transform 0.2s cubic-bezier(.34,1.56,.64,1); cursor:pointer; box-shadow:inset 0 -6px 12px rgba(255,255,255,0.08),0 10px 20px rgba(0,0,0,0.45); }
+    .tube::before { content:''; position:absolute; top:-6px; left:-4px; right:-4px; height:6px; border:2px solid rgba(255,255,255,0.5); border-radius:4px; background:rgba(255,255,255,0.1); }
+    .tube.selected { transform:translateY(-18px) scale(1.05); border-color:var(--gold); box-shadow:0 0 22px rgba(251,191,36,0.5); }
+    .tube.sealed::after { content:'👑'; position:absolute; top:-22px; left:50%; transform:translateX(-50%); font-size:16px; }
+    .liquid { width:100%; height:24%; border-radius:3px; transition:all 0.25s ease; }
+    .liquid:first-child { border-radius:3px 3px 17px 17px; }
+    .card { width:100%; max-width:420px; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:16px; margin-bottom:14px; }
+    .card h3 { font-size:15px; color:var(--gold); margin-bottom:6px; }
+    .card p { font-size:12px; color:#c4b5fd; line-height:1.45; margin-bottom:10px; }
+    .btn-main { width:100%; padding:13px; border:none; border-radius:14px; font-weight:900; font-size:14px; cursor:pointer; background:linear-gradient(90deg,#fbbf24,#f59e0b); color:#1a0f00; box-shadow:0 4px 0 #92400e; }
+    .btn-cyan { background:linear-gradient(90deg,#38bdf8,#0284c7); color:#fff; box-shadow:0 4px 0 #075985; }
+    input,select { width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--border); background:#0e071f; color:#fff; font-size:13px; margin-bottom:10px; outline:none; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:66px; background:rgba(12,6,28,0.96); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); z-index:20; }
+    .nav-btn { background:none; border:none; color:#8b75c4; font-size:11px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; }
+    .nav-btn.active { color:var(--gold); }
+    .nav-btn span:first-child { font-size:20px; }
+    .modal { position:fixed; inset:0; background:rgba(5,2,14,0.88); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
+    .modal.open { display:flex; }
+    .modal-box { background:var(--card); border:2px solid var(--gold); border-radius:24px; padding:24px 18px; width:100%; max-width:340px; text-align:center; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="icon">🛠️</div>
-    <h1>App Under Maintenance</h1>
-    <p>The app will remain <span class="highlight">under maintenance for 1 day</span> while we upgrade our servers and fix bugs.</p>
-    <p>Take a break today, and <span class="highlight">come back tomorrow with a fresh mind to play!</span> 🎮✨</p>
-    <div class="sign">~ Thankyou Users</div>
+  <div class="topbar">
+    <div class="brand">🧪 COLOR PAISA</div>
+    <div class="stats">
+      <div class="pill">💎 <span id="ui-gems">0</span></div>
+      <div class="pill wallet" onclick="switchTab('wallet')">💳 Wallet • ₹<span id="ui-wallet">0.00</span></div>
+    </div>
   </div>
+
+  <div class="screen active" id="scr-map">
+    <div class="streak-bar">
+      <div class="streak-head"><span>🔥 7-Day Daily Streak</span><span id="streak-label" style="color:var(--gold)">Day 1</span></div>
+      <div class="streak-days" id="streak-grid"></div>
+    </div>
+    <div class="map-path" id="map-container"></div>
+  </div>
+
+  <div class="screen" id="scr-game">
+    <div class="game-head">
+      <button class="btn-sm" onclick="switchTab('map')">🗺️ Map</button>
+      <div style="font-weight:900;color:var(--gold);font-size:15px;" id="lvl-title">Level 1</div>
+      <button class="btn-sm" onclick="restartLevel()">🔄 Reset</button>
+    </div>
+    <div class="tubes-area" id="tubes-container"></div>
+  </div>
+
+  <div class="screen" id="scr-wallet">
+    <div class="card">
+      <h3>💎 Convert Gems to Cash</h3>
+      <p><b>1,000 Gems = ₹1.00</b> (+10% Bonus on every conversion!)</p>
+      <button class="btn-main btn-cyan" onclick="convertGems()">Convert All Gems (<span id="conv-preview">₹0.00</span>)</button>
+    </div>
+    <div class="card">
+      <h3>👥 Refer & Earn (+250 Gems)</h3>
+      <p>Invite friends! When a friend joins & reaches <b>Level 10</b>, you get <b>+250 Gems</b> & unlock withdrawals. Active Referrals: <b id="ref-count" style="color:var(--gold)">0</b></p>
+      <button class="btn-main" onclick="inviteFriend()">📤 Share Invite Link</button>
+    </div>
+    <div class="card">
+      <h3>💸 Fast Withdrawal</h3>
+      <p id="withdraw-req-text">First payout: <b>₹10.00</b> (Requires <b>3 Active Referrals</b>). Next payouts: <b>₹30.00</b> (Requires <b>10 Referrals</b>).</p>
+      <select id="payout-method">
+        <option value="UPI">UPI Instant Transfer</option>
+        <option value="REDEEM">Google Play Redeem Code</option>
+      </select>
+      <input type="text" id="payout-id" placeholder="Enter UPI ID or Email (for Redeem Code)" />
+      <button class="btn-main" onclick="requestWithdraw()">Withdraw Now</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-map" onclick="switchTab('map')"><span>🗺️</span><span>Levels</span></button>
+    <button class="nav-btn" id="nav-game" onclick="startLevel(state.unlockedLevel)"><span>🧪</span><span>Play</span></button>
+    <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')"><span>💳</span><span>Wallet</span></button>
+  </div>
+
+  <div class="modal" id="win-modal">
+    <div class="modal-box">
+      <div style="font-size:46px;margin-bottom:8px;">🎉</div>
+      <h2 id="win-title" style="color:var(--gold);margin-bottom:6px;">Level Complete!</h2>
+      <p id="win-desc" style="color:#e9d5ff;font-size:13px;margin-bottom:16px;">Watch 1 short ad to claim your reward!</p>
+      <button class="btn-main" id="win-claim-btn">🎬 Claim & Next Level</button>
+    </div>
+  </div>
+
   <script>
+        const MAINTENANCE = true; // <-- Kal live karne ke liye isko false kar dena!
+
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.ready(); }
+
+    if (MAINTENANCE) {
+      document.body.innerHTML = `<div style="display:flex;height:100vh;align-items:center;justify-content:center;padding:20px;text-align:center;"><div style="background:#170e2e;border:1.5px solid #3c2673;border-radius:24px;padding:32px 24px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.65);"><div style="font-size:56px;margin-bottom:14px;">🛠️</div><h1 style="color:#fbbf24;font-size:22px;font-weight:900;margin-bottom:12px;">App Under Maintenance</h1><p style="color:#e9d5ff;font-size:14px;line-height:1.6;margin-bottom:14px;">The app will remain <span style="color:#38bdf8;font-weight:800;">under maintenance for 1 day</span> while we upgrade our servers and fix bugs.</p><p style="color:#e9d5ff;font-size:14px;line-height:1.6;">Take a break today, and <span style="color:#38bdf8;font-weight:800;">come back tomorrow with a fresh mind to play!</span> 🎮✨</p><div style="margin-top:20px;color:#a78bfa;font-size:15px;font-weight:800;font-style:italic;">~ Thankyou Users</div></div></div>`;
+      throw new Error('Maintenance active');
+    }
+
+    const DB_URL = 'https://firebasedatabase.app';
+    const tgUser = tg?.initDataUnsafe?.user;
+    if (!tgUser?.id) {
+      document.body.innerHTML = `<div style="display:flex;height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;"><div><h2>⚠️ Telegram Required</h2><p style="color:#a78bfa;margin-top:8px;">Please open this game inside <b>@ColorPaisaBot</b> on Telegram!</p></div></div>`;
+      throw new Error('Telegram only');
+    }
+    const uid = String(tgUser.id);
+
+    let state = JSON.parse(localStorage.getItem('colorPaisaState')) || {
+      gems: 0, wallet: 0.00, unlockedLevel: 1, streak: 0, lastStreakDate: '',
+      referrals: 0, lvl5BonusClaimed: false, firstWithdrawDone: false, refRewarded: false
+    };
+
+    function saveState() {
+      localStorage.setItem('colorPaisaState', JSON.stringify(state));
+      updateUI();
+      fetch(`${DB_URL}/users/${uid}.json`, { method: 'PATCH', body: JSON.stringify(state) }).catch(() => {});
+    }
+
+    async function loadCloudState() {
+      try {
+        const res = await fetch(`${DB_URL}/users/${uid}.json`);
+        const cloud = await res.json();
+        if (cloud) { state = { ...state, ...cloud }; localStorage.setItem('colorPaisaState', JSON.stringify(state)); updateUI(); }
+        else saveState();
+      } catch (e) {}
+    }
+    loadCloudState();
+
+    function showRewardedAd(cb) {
+      if (typeof show_12356158 === 'function') {
+        show_12356158().then(() => cb()).catch(() => cb());
+      } else cb();
+    }
+
+    function updateUI() {
+      document.getElementById('ui-gems').textContent = state.gems;
+      document.getElementById('ui-wallet').textContent = Number(state.wallet || 0).toFixed(2);
+      document.getElementById('conv-preview').textContent = '₹' + ((state.gems / 1000) * 1.1).toFixed(2);
+      document.getElementById('ref-count').textContent = state.referrals;
+      const minAmt = state.firstWithdrawDone ? 30 : 10, reqRefs = state.firstWithdrawDone ? 10 : 3;
+      document.getElementById('withdraw-req-text').innerHTML = `Next payout: <b>₹${minAmt}.00</b> (Requires <b>${reqRefs} Active Referrals</b> • Current: ${state.referrals}/${reqRefs}).`;
+      renderStreak();
+      renderMap();
+    }
+
+    function renderStreak() {
+      const rewards = '50,75,100,125,150,200,300'.split(',').map(Number);
+      const today = new Date().toDateString();
+      const claimedToday = state.lastStreakDate === today;
+      const activeDay = state.streak % 7;
+      document.getElementById('streak-label').textContent = claimedToday ? 'Claimed Today ✅' : `Day ${activeDay + 1} Ready!`;
+      const grid = document.getElementById('streak-grid');
+      grid.innerHTML = '';
+      rewards.forEach((amt, idx) => {
+        const div = document.createElement('div');
+        div.className = 's-day' + (idx < activeDay || (idx === activeDay && claimedToday) ? ' done' : '') + (idx === activeDay && !claimedToday ? ' today' : '');
+        div.innerHTML = `D${idx + 1}<br>💎${amt}`;
+        if (idx === activeDay && !claimedToday) {
+          div.onclick = () => showRewardedAd(() => {
+            state.gems += amt; state.streak++; state.lastStreakDate = today; saveState();
+            alert(`🔥 Day ${idx + 1} Streak Claimed: +${amt} Gems!`);
+          });
+        }
+        grid.appendChild(div);
+      });
+    }
+
+    function renderMap() {
+      const box = document.getElementById('map-container');
+      box.innerHTML = '';
+      const maxShow = state.unlockedLevel + 25;
+      for (let lvl = maxShow; lvl >= 1; lvl--) {
+        const node = document.createElement('div');
+        const isDone = lvl < state.unlockedLevel;
+        const isCurrent = lvl === state.unlockedLevel;
+        const isMile = lvl === 5 || lvl % 50 === 0;
+        node.className = 'map-node' + (isDone ? ' unlocked' : '') + (isCurrent ? ' current' : '') + (isMile ? ' milestone' : '');
+        node.style.marginLeft = Math.sin(lvl * 0.9) * 75 + 'px';
+        node.textContent = isDone ? '✅' : (isCurrent ? lvl : '🔒');
+        if (isCurrent) node.onclick = () => startLevel(lvl);
+        box.appendChild(node);
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('scr-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+    }
+
+    const PALETTE = ['#ef4444','#3b82f6','#10b981','#fbbf24','#a855f7','#ec4899','#06b6d4','#f97316'];
+    let tubes = [], initialTubes = [], selectedTube = null, currentPlayingLevel = 1;
+
+    function startLevel(lvl) {
+      if (lvl !== state.unlockedLevel) return;
+      currentPlayingLevel = lvl;
+      switchTab('game');
+      document.getElementById('lvl-title').textContent = `Level ${lvl}`;
+      const colorCount = Math.min(3 + Math.floor((lvl - 1) / 4), 7);
+      const colors = PALETTE.slice(0, colorCount);
+      let pool = [];
+      colors.forEach(c => { for (let i = 0; i < 4; i++) pool.push(c); });
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      tubes = [];
+      for (let i = 0; i < colorCount; i++) tubes.push(pool.slice(i * 4, (i + 1) * 4));
+      tubes.push([], []);
+      initialTubes = JSON.parse(JSON.stringify(tubes));
+      selectedTube = null;
+      renderTubes();
+    }
+
+    function restartLevel() { tubes = JSON.parse(JSON.stringify(initialTubes)); selectedTube = null; renderTubes(); }
+
+    function renderTubes() {
+      const area = document.getElementById('tubes-container');
+      area.innerHTML = '';
+      tubes.forEach((t, idx) => {
+        const topColor = t.slice(0, 1).join('');
+        const isComplete = t.length === 4 && t.every(c => c === topColor);
+        const div = document.createElement('div');
+        div.className = 'tube' + (selectedTube === idx ? ' selected' : '') + (isComplete ? ' sealed' : '');
+        t.forEach(color => {
+          const seg = document.createElement('div');
+          seg.className = 'liquid';
+          seg.style.background = color;
+          div.appendChild(seg);
+        });
+        div.onclick = () => handleTubeClick(idx);
+        area.appendChild(div);
+      });
+    }
+
+    function handleTubeClick(idx) {
+      if (selectedTube === null) {
+        if (tubes[idx].length > 0) { selectedTube = idx; renderTubes(); }
+        return;
+      }
+      if (selectedTube === idx) { selectedTube = null; renderTubes(); return; }
+      const from = tubes[selectedTube], to = tubes[idx];
+      const topColor = from[from.length - 1];
+      if (to.length < 4 && (to.length === 0 || to[to.length - 1] === topColor)) {
+        while (from.length > 0 && from[from.length - 1] === topColor && to.length < 4) {
+          to.push(from.pop());
+        }
+        selectedTube = null;
+        renderTubes();
+        checkWin();
+      } else {
+        selectedTube = idx;
+        renderTubes();
+      }
+    }
+
+    function checkWin() {
+      const won = tubes.every(t => {
+        const first = t.slice(0, 1).join('');
+        return t.length === 0 || (t.length === 4 && t.every(c => c === first));
+      });
+      if (!won || currentPlayingLevel !== state.unlockedLevel) return;
+
+      const modal = document.getElementById('win-modal');
+      const btn = document.getElementById('win-claim-btn');
+      const isLvl5Cash = currentPlayingLevel === 5 && !state.lvl5BonusClaimed;
+      const is50Milestone = currentPlayingLevel % 50 === 0;
+      const is5Jackpot = currentPlayingLevel % 5 === 0 && !isLvl5Cash && !is50Milestone;
+      const gemReward = is50Milestone ? 300 : (is5Jackpot ? 25 : 5);
+
+      document.getElementById('win-title').textContent = isLvl5Cash ? '🎁 Level 5 Mega Gift!' : (is50Milestone ? `🏆 Level ${currentPlayingLevel} Milestone!` : '🎉 Level Complete!');
+      document.getElementById('win-desc').textContent = isLvl5Cash
+        ? 'Watch 1 short ad to unlock your one-time ₹5.00 Welcome Cash!'
+        : (is50Milestone ? 'Watch 2 short ads to claim +300 Milestone Gems!' : `Watch 1 short ad to claim +${gemReward} Gems!`);
+      btn.textContent = is50Milestone ? '🎬 Watch 2 Ads & Claim' : '🎬 Claim & Next Level';
+
+      btn.onclick = () => {
+        showRewardedAd(() => {
+          const finishReward = () => {
+            if (isLvl5Cash) { state.wallet = Number((state.wallet + 5.00).toFixed(2)); state.lvl5BonusClaimed = true; }
+            else { state.gems += gemReward; }
+            state.unlockedLevel = currentPlayingLevel + 1;
+
+            if (currentPlayingLevel >= 10 && state.referredBy && !state.refRewarded) {
+                            state.refRewarded = true;
+              fetch(`${DB_URL}/users/${state.referredBy}.json`).then(r => r.json()).then(refUser => {
+                if (refUser) {
+                  fetch(`${DB_URL}/users/${state.referredBy}.json`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ referrals: (refUser.referrals || 0) + 1, gems: (refUser.gems || 0) + 250 })
+                  });
+                }
+              }).catch(() => {});
+            }
+
+            saveState();
+            modal.classList.remove('open');
+            startLevel(state.unlockedLevel);
+          };
+          if (is50Milestone) showRewardedAd(finishReward);
+          else finishReward();
+        });
+      };
+      modal.classList.add('open');
+    }
+
+    function convertGems() {
+      if (state.gems < 100) return alert('Minimum 100 Gems needed to convert!');
+      const cash = (state.gems / 1000) * 1.1;
+      state.wallet = Number((state.wallet + cash).toFixed(2));
+      state.gems = 0;
+      saveState();
+      alert(`✅ Converted to ₹${cash.toFixed(2)}!`);
+    }
+
+    function inviteFriend() {
+      const botLink = `https://t.me{uid}`;
+      if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(botLink)}&text=${encodeURIComponent('Play Color Paisa & Earn Real Cash!')}`);
+    }
+
+    function requestWithdraw() {
+      const minAmt = state.firstWithdrawDone ? 30 : 10, reqRefs = state.firstWithdrawDone ? 10 : 3;
+      const id = document.getElementById('payout-id').value.trim();
+      const method = document.getElementById('payout-method').value;
+      if (state.referrals < reqRefs) return alert(`Invite at least ${reqRefs} active friends (Level 10+) to unlock ₹${minAmt} withdrawal! (Current: ${state.referrals}/${reqRefs})`);
+      if (state.wallet < minAmt) return alert(`Minimum withdrawal is ₹${minAmt}.00!`);
+      if (!id) return alert('Please enter your UPI ID or Email!');
+
+      fetch('/api/bot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'withdraw', userId: uid, name: tgUser.first_name || 'Player', amount: minAmt, method: method, payoutId: id })
+      });
+
+      state.wallet = Number((state.wallet - minAmt).toFixed(2));
+      state.firstWithdrawDone = true;
+      saveState();
+      alert(`✅ Withdrawal Request of ₹${minAmt}.00 Submitted!`);
+    }
+
+    updateUI();
   </script>
 </body>
 </html>
+
+    
