@@ -118,13 +118,24 @@
   </div>
 
   <script>
-        const MAINTENANCE = true; // <-- Kal live karne ke liye isko false kar dena!
+        const MAINTENANCE = true; // <-- Raat 9:00 PM par live karne ke liye isko false kar dena!
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.ready(); }
 
     if (MAINTENANCE) {
-      document.body.innerHTML = `<div style="display:flex;height:100vh;align-items:center;justify-content:center;padding:20px;text-align:center;"><div style="background:#170e2e;border:1.5px solid #3c2673;border-radius:24px;padding:32px 24px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.65);"><div style="font-size:56px;margin-bottom:14px;">🛠️</div><h1 style="color:#fbbf24;font-size:22px;font-weight:900;margin-bottom:12px;">App Under Maintenance</h1><p style="color:#e9d5ff;font-size:14px;line-height:1.6;margin-bottom:14px;">The app will remain <span style="color:#38bdf8;font-weight:800;">under maintenance for 1 day</span> while we upgrade our servers and fix bugs.</p><p style="color:#e9d5ff;font-size:14px;line-height:1.6;">Take a break today, and <span style="color:#38bdf8;font-weight:800;">come back tomorrow with a fresh mind to play!</span> 🎮✨</p><div style="margin-top:20px;color:#a78bfa;font-size:15px;font-weight:800;font-style:italic;">~ Thankyou Users</div></div></div>`;
+      const endTime = new Date('2026-11-30T21:00:00+05:30').getTime();
+      document.body.innerHTML = `<div style="display:flex;height:100vh;align-items:center;justify-content:center;padding:20px;text-align:center;"><div style="background:#170e2e;border:1.5px solid #3c2673;border-radius:24px;padding:30px 22px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.65);"><div style="font-size:52px;margin-bottom:12px;">🛠️</div><h1 style="color:#fbbf24;font-size:22px;font-weight:900;margin-bottom:10px;">App Under Maintenance</h1><div id="m-timer" style="background:#0e071f;border:1px solid #5b37b0;color:#38bdf8;font-size:18px;font-weight:900;padding:10px 14px;border-radius:14px;margin-bottom:14px;letter-spacing:1px;">⏳ Loading Timer...</div><p style="color:#e9d5ff;font-size:14px;line-height:1.6;margin-bottom:12px;">The app is <span style="color:#38bdf8;font-weight:800;">under maintenance until 9:00 PM tonight</span> while we upgrade our servers and fix bugs.</p><p style="color:#e9d5ff;font-size:14px;line-height:1.6;">Take a short break, and <span style="color:#38bdf8;font-weight:800;">come back tonight at 9:00 PM with a fresh mind to play!</span> 🎮✨</p><div style="margin-top:18px;color:#a78bfa;font-size:15px;font-weight:800;font-style:italic;">~ Thankyou Users</div></div></div>`;
+      const tick = () => {
+        const diff = Math.max(0, endTime - Date.now());
+        const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        const el = document.getElementById('m-timer');
+        if (el) el.textContent = diff > 0 ? `⏳ Back Online In: ${h}h ${m}m ${s}s` : '🚀 Server Ready! Re-open Bot!';
+      };
+      tick();
+      setInterval(tick, 1000);
       throw new Error('Maintenance active');
     }
 
@@ -296,7 +307,6 @@
       const is50Milestone = currentPlayingLevel % 50 === 0;
       const is5Jackpot = currentPlayingLevel % 5 === 0 && !isLvl5Cash && !is50Milestone;
       const gemReward = is50Milestone ? 300 : (is5Jackpot ? 25 : 5);
-
       document.getElementById('win-title').textContent = isLvl5Cash ? '🎁 Level 5 Mega Gift!' : (is50Milestone ? `🏆 Level ${currentPlayingLevel} Milestone!` : '🎉 Level Complete!');
       document.getElementById('win-desc').textContent = isLvl5Cash
         ? 'Watch 1 short ad to unlock your one-time ₹5.00 Welcome Cash!'
@@ -311,7 +321,7 @@
             state.unlockedLevel = currentPlayingLevel + 1;
 
             if (currentPlayingLevel >= 10 && state.referredBy && !state.refRewarded) {
-                            state.refRewarded = true;
+              state.refRewarded = true;
               fetch(`${DB_URL}/users/${state.referredBy}.json`).then(r => r.json()).then(refUser => {
                 if (refUser) {
                   fetch(`${DB_URL}/users/${state.referredBy}.json`, {
@@ -372,4 +382,5 @@
 </body>
 </html>
 
+                                                                         
     
