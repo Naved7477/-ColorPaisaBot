@@ -7,24 +7,24 @@
   <script src="https://telegram.org"></script>
   <script src='//://libtl.com' data-zone='12356158' data-sdk='show_12356158'></script>
   <style>
-    :root { --bg:#070b14; --card:#101829; --border:#233554; --gold:#fbbf24; --cyan:#0ea5e9; --green:#10b981; --muted:#94a3b8; }
+    :root { --bg:#090514; --card:#170e2e; --border:#3c2673; --gold:#fbbf24; --cyan:#38bdf8; --pink:#ec4899; --green:#10b981; --muted:#a78bfa; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; -webkit-tap-highlight-color:transparent; user-select:none; }
-    body { background:radial-gradient(circle at top,#132238 0%,var(--bg) 80%); color:#fff; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(7,11,20,0.95); border-bottom:1px solid var(--border); z-index:10; }
-    .brand { font-weight:900; font-size:15px; background:linear-gradient(90deg,#fbbf24,#38bdf8,#10b981); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    body { background:radial-gradient(circle at top,#1f1147 0%,var(--bg) 80%); color:#fff; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(9,5,20,0.92); border-bottom:1px solid var(--border); z-index:10; }
+    .brand { font-weight:900; font-size:15px; background:linear-gradient(90deg,#fbbf24,#f472b6,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
     .stats { display:flex; gap:8px; }
     .pill { background:var(--card); border:1px solid var(--border); padding:5px 11px; border-radius:20px; font-size:12px; font-weight:800; display:flex; align-items:center; gap:5px; }
     .pill.wallet { background:linear-gradient(180deg,#291d06,#171003); border:1.5px solid var(--gold); color:var(--gold); box-shadow:0 0 12px rgba(251,191,36,.3); cursor:pointer; }
     .screen { flex:1; overflow-y:auto; padding:14px 14px 85px; display:none; flex-direction:column; align-items:center; }
     .screen.active { display:flex; }
-    .streak-bar { width:100%; max-width:420px; background:linear-gradient(135deg,#152238,#0d1524); border:1.5px solid #2b4570; border-radius:18px; padding:10px 12px; margin-bottom:12px; }
+    .streak-bar { width:100%; max-width:420px; background:linear-gradient(135deg,#25134d,#160b30); border:1.5px solid #5b37b0; border-radius:18px; padding:10px 12px; margin-bottom:12px; }
     .streak-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; font-weight:800; }
     .streak-days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-    .s-day { background:#0a101d; border:1px solid #1e3252; border-radius:10px; padding:6px 2px; text-align:center; font-size:10px; font-weight:800; color:#64748b; }
+    .s-day { background:#110824; border:1px solid #352066; border-radius:10px; padding:6px 2px; text-align:center; font-size:10px; font-weight:800; color:#8b75c4; }
     .s-day.done { background:rgba(16,185,129,0.2); border-color:var(--green); color:#6ee7b7; }
     .s-day.today { background:linear-gradient(180deg,#f59e0b,#b45309); border-color:#fde68a; color:#fff; animation:pulse 1.5s infinite; cursor:pointer; }
     .map-path { width:100%; max-width:360px; display:flex; flex-direction:column; align-items:center; gap:18px; padding:10px 0 30px; position:relative; }
-    .map-node { width:64px; height:64px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:16px; border:3px solid #233554; background:#101829; color:#64748b; position:relative; box-shadow:0 6px 0 #05080f; }
+    .map-node { width:64px; height:64px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:16px; border:3px solid #3c2673; background:#190f33; color:#7c65b8; position:relative; box-shadow:0 6px 0 #0c061c; }
     .map-node.unlocked { background:linear-gradient(180deg,#10b981,#047857); border-color:#6ee7b7; color:#fff; box-shadow:0 6px 0 #064e3b; opacity:0.85; }
     .map-node.current { background:linear-gradient(180deg,#fbbf24,#d97706); border-color:#fef08a; color:#1f1100; transform:scale(1.12); box-shadow:0 6px 0 #78350f,0 0 20px rgba(251,191,36,0.5); cursor:pointer; }
     .map-node.milestone::after { content:'🎁'; position:absolute; top:-10px; right:-8px; font-size:16px; }
@@ -39,15 +39,15 @@
     .liquid:first-child { border-radius:3px 3px 17px 17px; }
     .card { width:100%; max-width:420px; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:16px; margin-bottom:14px; }
     .card h3 { font-size:15px; color:var(--gold); margin-bottom:6px; }
-    .card p { font-size:12px; color:#cbd5e1; line-height:1.45; margin-bottom:10px; }
+    .card p { font-size:12px; color:#c4b5fd; line-height:1.45; margin-bottom:10px; }
     .btn-main { width:100%; padding:13px; border:none; border-radius:14px; font-weight:900; font-size:14px; cursor:pointer; background:linear-gradient(90deg,#fbbf24,#f59e0b); color:#1a0f00; box-shadow:0 4px 0 #92400e; }
-    .btn-cyan { background:linear-gradient(90deg,#0ea5e9,#0284c7); color:#fff; box-shadow:0 4px 0 #075985; }
-    input,select { width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--border); background:#080d17; color:#fff; font-size:13px; margin-bottom:10px; outline:none; }
-    .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:66px; background:rgba(7,11,20,0.97); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); z-index:20; }
-    .nav-btn { background:none; border:none; color:#64748b; font-size:11px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; }
+    .btn-cyan { background:linear-gradient(90deg,#38bdf8,#0284c7); color:#fff; box-shadow:0 4px 0 #075985; }
+    input,select { width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--border); background:#0e071f; color:#fff; font-size:13px; margin-bottom:10px; outline:none; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:66px; background:rgba(12,6,28,0.96); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); z-index:20; }
+    .nav-btn { background:none; border:none; color:#8b75c4; font-size:11px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; }
     .nav-btn.active { color:var(--gold); }
     .nav-btn span:first-child { font-size:20px; }
-    .modal { position:fixed; inset:0; background:rgba(4,7,14,0.92); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
+    .modal { position:fixed; inset:0; background:rgba(5,2,14,0.88); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
     .modal.open { display:flex; }
     .modal-box { background:var(--card); border:2px solid var(--gold); border-radius:24px; padding:24px 18px; width:100%; max-width:340px; text-align:center; }
     @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
@@ -58,7 +58,7 @@
     <div class="brand">🧪 COLOR PAISA</div>
     <div class="stats">
       <div class="pill">💎 <span id="ui-gems">0</span></div>
-      <div class="pill wallet" onclick="switchTab('wallet')">💼 Wallet • ₹<span id="ui-wallet">0.00</span></div>
+      <div class="pill wallet" onclick="switchTab('wallet')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/><circle cx="17" cy="14" r="1.5" fill="#fbbf24"/></svg> Wallet • ₹<span id="ui-wallet">0.00</span></div>
     </div>
   </div>
 
@@ -94,17 +94,17 @@
     <div class="card" style="background:#ffffff;color:#0f172a;border:2px solid #fbbf24;border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,0.5);">
       <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
         <span style="font-size:28px;font-weight:900;color:#0f172a;" id="w-badge-amt">₹10</span>
-        <span style="background:linear-gradient(90deg,#0f172a,#1e3a8a);color:#fbbf24;font-size:12px;font-weight:800;padding:5px 14px;border-radius:20px;">Withdraw Reward</span>
+        <span style="background:linear-gradient(90deg,#1f1147,#3c2673);color:#fbbf24;font-size:12px;font-weight:800;padding:5px 14px;border-radius:20px;">Withdraw Reward</span>
       </div>
       <h3 style="color:#0f172a;font-size:18px;font-weight:900;margin-bottom:4px;">Redeem Your Reward</h3>
       <p id="withdraw-req-text" style="color:#475569;font-size:12px;margin-bottom:12px;">First payout: <b>₹10.00</b> (Requires <b>3 Active Referrals</b>).</p>
-      <div style="border:2px solid #0284c7;border-radius:16px;padding:12px;margin-bottom:14px;background:#f0f9ff;">
+      <div style="border:2px solid #5b37b0;border-radius:16px;padding:12px;margin-bottom:14px;background:#f8fafc;">
         <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:6px;">🔘 Mobile Number (UPI Linked) / Redeem ID</div>
-        <select id="payout-method" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;margin-bottom:8px;font-weight:700;">
+                <select id="payout-method" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;margin-bottom:8px;font-weight:700;">
           <option value="UPI">Mobile Number / UPI ID</option>
           <option value="REDEEM">Google Play Redeem Code (Email)</option>
         </select>
-                <input type="text" id="payout-id" placeholder="Enter Mobile Number / UPI ID" style="background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;font-weight:800;margin-bottom:0;" />
+        <input type="text" id="payout-id" placeholder="Enter Mobile Number / UPI ID" style="background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;font-weight:800;margin-bottom:0;" />
       </div>
       <button class="btn-main" onclick="requestWithdraw()" style="background:linear-gradient(90deg,#0284c7,#10b981);color:#ffffff;box-shadow:0 6px 16px rgba(2,132,199,0.35);border-radius:24px;font-size:15px;">Confirm & Withdraw <span id="w-btn-amt">₹10</span></button>
     </div>
@@ -113,27 +113,27 @@
   <div class="bottom-nav">
     <button class="nav-btn active" id="nav-map" onclick="switchTab('map')"><span>🗺️</span><span>Levels</span></button>
     <button class="nav-btn" id="nav-game" onclick="startLevel(state.unlockedLevel)"><span>🧪</span><span>Play</span></button>
-    <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')"><span>💼</span><span>Wallet</span></button>
+    <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/><circle cx="17" cy="14" r="1.5" fill="currentColor"/></svg></span><span>Wallet</span></button>
   </div>
 
   <div class="modal" id="win-modal">
     <div class="modal-box">
       <div style="font-size:46px;margin-bottom:8px;">🎉</div>
       <h2 id="win-title" style="color:var(--gold);margin-bottom:6px;">Level Complete!</h2>
-      <p id="win-desc" style="color:#cbd5e1;font-size:13px;margin-bottom:16px;">Watch 1 short ad to claim your reward!</p>
+      <p id="win-desc" style="color:#e9d5ff;font-size:13px;margin-bottom:16px;">Watch 1 short ad to claim your reward!</p>
       <button class="btn-main" id="win-claim-btn">🎬 Claim & Next Level</button>
     </div>
   </div>
 
-  <div class="modal" id="redeem-success-modal" style="background:linear-gradient(180deg,#090d16 0%,#0f2942 55%,#e2e8f0 100%);padding:24px;">
+  <div class="modal" id="redeem-success-modal" style="background:linear-gradient(180deg,#090514 0%,#1f1147 55%,#e2e8f0 100%);padding:24px;">
     <div style="width:100%;max-width:350px;text-align:center;display:flex;flex-direction:column;align-items:center;">
       <div style="font-weight:900;font-size:18px;letter-spacing:2px;color:#fbbf24;margin-bottom:22px;">COLOR PAISA</div>
       <h1 style="color:#ffffff;font-size:26px;font-weight:900;line-height:1.25;margin-bottom:10px;">Great!<br>Your Redemption Successful</h1>
-      <p style="color:#cbd5e1;font-size:13px;line-height:1.5;margin-bottom:22px;">Your <b id="succ-amt-txt" style="color:#fbbf24;">₹10</b> Reward has been processed. You'll receive a confirmation shortly</p>
+      <p style="color:#e9d5ff;font-size:13px;line-height:1.5;margin-bottom:22px;">Your <b id="succ-amt-txt" style="color:#fbbf24;">₹10</b> Reward has been processed. You'll receive a confirmation shortly</p>
       <div style="background:#ffffff;color:#0f172a;border-radius:22px;padding:22px 18px;width:100%;box-shadow:0 14px 35px rgba(0,0,0,0.3);margin-bottom:24px;">
         <div style="font-size:34px;font-weight:900;color:#0f172a;margin-bottom:2px;" id="succ-big-amt">₹10</div>
         <div style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:12px;">Amount Redeemed</div>
-        <div style="background:linear-gradient(90deg,#0f172a,#0284c7,#10b981);color:#ffffff;font-weight:800;font-size:13px;padding:7px;border-radius:8px;margin-bottom:12px;">1,000 Gems = ₹1</div>
+        <div style="background:linear-gradient(90deg,#1f1147,#0284c7,#10b981);color:#ffffff;font-weight:800;font-size:13px;padding:7px;border-radius:8px;margin-bottom:12px;">1,000 Gems = ₹1</div>
         <div style="background:#f1f5f9;color:#0f172a;padding:12px;border-radius:12px;font-size:13px;line-height:1.4;"><b>Stay with Color Paisa</b><br><span style="color:#475569;font-size:12px;">for your next reward!</span></div>
       </div>
       <button onclick="document.getElementById('redeem-success-modal').classList.remove('open');switchTab('map');" style="width:100%;padding:14px;border-radius:26px;border:2px solid #0284c7;background:#ffffff;color:#0f172a;font-weight:900;font-size:15px;cursor:pointer;">Back to Dashboard</button>
@@ -145,8 +145,7 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.ready(); }
 
-        const DB_URL = 'https://colourpaisabot-default-rtdb.' + 'asia-southeast1.firebasedatabase.app';
-    
+    const DB_URL = 'https://colourpaisabot-default-rtdb.' + 'asia-southeast1.firebasedatabase.app';
     let tgUser = tg?.initDataUnsafe?.user;
     if (!tgUser?.id && tg?.initData) {
       try { tgUser = JSON.parse(new URLSearchParams(tg.initData).get('user')); } catch (e) {}
@@ -154,7 +153,7 @@
     const urlUid = new URLSearchParams(location.search).get('uid');
     const uid = String(tgUser?.id || urlUid || localStorage.getItem('cp_uid') || ('tg_' + Math.floor(Math.random() * 900000 + 100000)));
     localStorage.setItem('cp_uid', uid);
-  
+
     let state = JSON.parse(localStorage.getItem('colorPaisaState')) || {
       gems: 0, wallet: 0.00, unlockedLevel: 1, streak: 0, lastStreakDate: '',
       referrals: 0, lvl5BonusClaimed: false, firstWithdrawDone: false, refRewarded: false
@@ -270,7 +269,7 @@
       tubes.forEach((t, idx) => {
         const topColor = t.slice(0, 1).join('');
         const isComplete = t.length === 4 && t.every(c => c === topColor);
-        const div = document.createElement('div');
+                const div = document.createElement('div');
         div.className = 'tube' + (selectedTube === idx ? ' selected' : '') + (isComplete ? ' sealed' : '');
         t.forEach(color => {
           const seg = document.createElement('div');
@@ -279,7 +278,7 @@
           div.appendChild(seg);
         });
         div.onclick = () => handleTubeClick(idx);
-                area.appendChild(div);
+        area.appendChild(div);
       });
     }
 
@@ -394,5 +393,3 @@
   </script>
 </body>
 </html>
-
-    
