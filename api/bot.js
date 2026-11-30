@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const MAINTENANCE = true; // <-- Raat 9:00 PM par live karne ke liye isko false kar dena!
+  const MAINTENANCE = false; // <-- Raat 9:00 PM par live karne ke liye isko false kar dena!
   const SUPPORT_USER = '@Game_Developer07';
 
   const BOT_TOKEN = process.env.BOT_TOKEN;
