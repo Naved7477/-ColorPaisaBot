@@ -7,41 +7,50 @@
   <script src="https://telegram.org"></script>
   <script src='//://libtl.com' data-zone='12356158' data-sdk='show_12356158'></script>
   <style>
-    :root { --bg:#090514; --card:#170e2e; --border:#3c2673; --gold:#fbbf24; --cyan:#38bdf8; --pink:#ec4899; --green:#10b981; --muted:#a78bfa; }
+    :root { --bg:#120529; --card:#1c0b3b; --border:#462285; --gold:#fbbf24; --cyan:#38bdf8; --pink:#ec4899; --green:#22c55e; --muted:#a78bfa; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; -webkit-tap-highlight-color:transparent; user-select:none; }
-    body { background:radial-gradient(circle at top,#1f1147 0%,var(--bg) 80%); color:#fff; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(9,5,20,0.94); border-bottom:1px solid var(--border); z-index:20; }
+    body { background:radial-gradient(circle at 50% 25%,#290e59 0%,#120529 65%,#090214 100%); color:#fff; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(12,4,28,0.88); border-bottom:1px solid rgba(139,92,246,0.25); z-index:20; }
     .brand { font-weight:900; font-size:15px; background:linear-gradient(90deg,#fbbf24,#f472b6,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
     .stats { display:flex; gap:8px; }
-    .pill { background:var(--card); border:1px solid var(--border); padding:5px 11px; border-radius:20px; font-size:12px; font-weight:800; display:flex; align-items:center; gap:5px; }
-    .pill.wallet { background:linear-gradient(180deg,#291d06,#171003); border:1.5px solid var(--gold); color:var(--gold); box-shadow:0 0 12px rgba(251,191,36,.3); cursor:pointer; }
-    .screen { flex:1; overflow-y:auto; padding:14px 14px 85px; display:none; flex-direction:column; align-items:center; position:relative; }
+    .pill { background:#1e0c42; border:1px solid #4c2889; padding:5px 11px; border-radius:20px; font-size:12px; font-weight:800; display:flex; align-items:center; gap:5px; }
+    .pill.wallet { background:linear-gradient(180deg,#2d1f05,#181002); border:1.5px solid var(--gold); color:var(--gold); box-shadow:0 0 12px rgba(251,191,36,.3); cursor:pointer; }
+    .screen { flex:1; overflow:hidden; padding:10px 14px 76px; display:none; flex-direction:column; align-items:center; position:relative; }
     .screen.active { display:flex; }
-    .streak-bar { width:100%; max-width:420px; background:linear-gradient(135deg,#25134d,#160b30); border:1.5px solid #5b37b0; border-radius:18px; padding:10px 12px; margin-bottom:12px; z-index:5; }
-    .streak-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; font-weight:800; }
-    .streak-days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-    .s-day { background:#110824; border:1px solid #352066; border-radius:10px; padding:6px 2px; text-align:center; font-size:10px; font-weight:800; color:#8b75c4; }
-    .s-day.done { background:rgba(16,185,129,0.2); border-color:var(--green); color:#6ee7b7; }
+    .screen.scroll { overflow-y:auto; }
+    .streak-bar { width:100%; max-width:400px; background:rgba(28,11,59,0.85); border:1.5px solid #5b2ca8; border-radius:16px; padding:8px 10px; z-index:10; backdrop-filter:blur(6px); }
+    .streak-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:11px; font-weight:800; }
+    .streak-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+    .s-day { background:#120529; border:1px solid #3c1d73; border-radius:8px; padding:5px 2px; text-align:center; font-size:9.5px; font-weight:800; color:#8b75c4; }
+    .s-day.done { background:rgba(34,197,94,0.2); border-color:var(--green); color:#86efac; }
     .s-day.today { background:linear-gradient(180deg,#f59e0b,#b45309); border-color:#fde68a; color:#fff; animation:pulse 1.5s infinite; cursor:pointer; }
-    .map-world { width:100%; max-width:400px; position:relative; padding:10px 0 40px; display:flex; flex-direction:column; align-items:center; }
-    .map-row { width:100%; display:flex; align-items:center; justify-content:space-between; padding:6px 14px; position:relative; }
-    .scenery { font-size:26px; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.6)); pointer-events:none; opacity:0.9; }
-    .map-node { width:62px; height:62px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:16px; border:3px solid #3c2673; background:#190f33; color:#7c65b8; position:relative; box-shadow:0 6px 0 #0c061c; z-index:2; }
-    .map-node.unlocked { background:linear-gradient(180deg,#10b981,#047857); border-color:#6ee7b7; color:#fff; box-shadow:0 6px 0 #064e3b; opacity:0.9; }
-    .map-node.current { background:linear-gradient(180deg,#fbbf24,#d97706); border-color:#fef08a; color:#1f1100; transform:scale(1.14); box-shadow:0 6px 0 #78350f,0 0 22px rgba(251,191,36,0.6); cursor:pointer; }
-    .map-node.milestone::after { content:'🎁'; position:absolute; top:-10px; right:-8px; font-size:16px; }
+    .jungle-stage { flex:1; width:100%; max-width:400px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+    .leaf { position:absolute; pointer-events:none; z-index:1; filter:drop-shadow(0 12px 18px rgba(0,0,0,0.65)); }
+    .leaf-l1 { left:-28px; top:14%; width:135px; animation:swayL 4.5s ease-in-out infinite; }
+    .leaf-r1 { right:-28px; top:42%; width:145px; animation:swayR 5.2s ease-in-out infinite; }
+    .leaf-l2 { left:-22px; bottom:16%; width:115px; animation:swayL 6s ease-in-out infinite; }
+    @keyframes swayL { 0%,100%{transform:rotate(0deg) translateX(0)} 50%{transform:rotate(4deg) translateX(5px)} }
+    @keyframes swayR { 0%,100%{transform:rotate(0deg) translateX(0)} 50%{transform:rotate(-4deg) translateX(-5px)} }
+    .road-svg { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+    .tiles-col { width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-evenly; align-items:center; padding:8px 0; z-index:3; }
+    .lvl-tile { width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:20px; background:linear-gradient(180deg,#4c1d95,#2e1065); border:2.5px solid #6d28d9; color:#8b5cf6; box-shadow:0 7px 0 #1e0944,inset 0 2px 4px rgba(255,255,255,0.2); position:relative; }
+    .lvl-tile.done { background:linear-gradient(180deg,#7e22ce,#581c87); border-color:#a855f7; color:#e9d5ff; box-shadow:0 7px 0 #3b0764,inset 0 2px 4px rgba(255,255,255,0.25); }
+    .lvl-tile.current { width:64px; height:64px; border-radius:18px; font-size:24px; background:linear-gradient(180deg,#c026d3,#86198f); border:3.5px solid #fbbf24; color:#fff; box-shadow:0 7px 0 #92400e,0 0 24px rgba(251,191,36,0.65),inset 0 3px 6px rgba(255,255,255,0.35); cursor:pointer; }
+    .lvl-tile.mile::after { content:'🎁'; position:absolute; top:-10px; right:-10px; font-size:15px; }
+    .play-cta { width:84%; max-width:300px; padding:14px; border-radius:28px; border:2.5px solid #bef264; background:linear-gradient(180deg,#a3e635 0%,#4d7c0f 100%); color:#fff; font-size:22px; font-weight:900; letter-spacing:0.5px; text-shadow:0 2px 4px rgba(0,0,0,0.45); box-shadow:0 6px 0 #365314,0 10px 24px rgba(132,204,22,0.45); cursor:pointer; z-index:10; margin-bottom:4px; }
+    .play-cta:active { transform:translateY(3px); box-shadow:0 3px 0 #365314; }
     .game-head { width:100%; max-width:420px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .btn-sm { background:var(--card); border:1px solid var(--border); color:#fff; padding:7px 12px; border-radius:12px; font-size:12px; font-weight:800; cursor:pointer; }
     .tubes-area { flex:1; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:18px 14px; max-width:400px; width:100%; padding:10px 0; }
-    .tube { width:44px; height:156px; border:2.5px solid rgba(255,255,255,0.48); border-top:none; border-radius:4px 4px 22px 22px; background:linear-gradient(90deg,rgba(255,255,255,0.16),rgba(255,255,255,0.03) 45%,rgba(255,255,255,0.14)); display:flex; flex-direction:column-reverse; padding:3px; gap:2px; position:relative; transition:transform 0.28s cubic-bezier(.34,1.56,.64,1); cursor:pointer; box-shadow:inset 0 -6px 12px rgba(255,255,255,0.1),0 10px 22px rgba(0,0,0,0.5); }
+    .tube { width:44px; height:156px; border:2.5px solid rgba(255,255,255,0.48); border-top:none; border-radius:4px 4px 22px 22px; background:linear-gradient(90deg,rgba(255,255,255,0.16),rgba(255,255,255,0.03) 45%,rgba(255,255,255,0.14)); display:flex; flex-direction:column-reverse; padding:3px; gap:2px; position:relative; transition:transform 0.22s ease; cursor:pointer; box-shadow:inset 0 -6px 12px rgba(255,255,255,0.1),0 10px 22px rgba(0,0,0,0.5); }
     .tube::before { content:''; position:absolute; top:-6px; left:-4px; right:-4px; height:6px; border:2px solid rgba(255,255,255,0.55); border-radius:4px; background:rgba(255,255,255,0.12); }
-    .tube.selected { transform:translateY(-22px) rotate(-8deg) scale(1.06); border-color:var(--gold); box-shadow:0 0 24px rgba(251,191,36,0.6); }
+    .tube.selected { transform:translateY(-20px); border-color:var(--gold); box-shadow:0 0 22px rgba(251,191,36,0.6); }
     .tube.sealed::after { content:''; position:absolute; top:-11px; left:6px; right:6px; height:10px; background:linear-gradient(180deg,#fde047,#d97706); border-radius:3px 3px 1px 1px; border:1px solid #fef08a; box-shadow:0 3px 8px rgba(251,191,36,0.6); }
     .liquid { width:100%; height:24%; border-radius:3px; transition:all 0.25s ease; position:relative; overflow:hidden; }
     .liquid:first-child { border-radius:3px 3px 17px 17px; }
     .liquid:last-child::after { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:rgba(255,255,255,0.35); }
-    .pour-anim { animation:pourSplash 0.35s ease; }
-    @keyframes pourSplash { 0%{transform:scaleY(0.2);opacity:0.5} 60%{transform:scaleY(1.12)} 100%{transform:scaleY(1);opacity:1} }
+    .pour-anim { animation:pourSplash 0.32s ease; }
+    @keyframes pourSplash { 0%{transform:scaleY(0.25);opacity:0.6} 65%{transform:scaleY(1.08)} 100%{transform:scaleY(1);opacity:1} }
     .boosters-bar { width:100%; max-width:380px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px; }
     .boost-btn { background:linear-gradient(180deg,#241447,#140a29); border:1.5px solid #5b37b0; border-radius:16px; padding:8px 6px; color:#fff; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; box-shadow:0 4px 0 #0c061c; }
     .boost-btn span:first-child { font-size:18px; }
@@ -54,16 +63,16 @@
     .btn-cyan { background:linear-gradient(90deg,#38bdf8,#0284c7); color:#fff; box-shadow:0 4px 0 #075985; }
     .btn-dark { background:#251547; color:#e9d5ff; border:1px solid #5b37b0; box-shadow:0 4px 0 #110824; margin-top:8px; }
     input,select { width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--border); background:#0e071f; color:#fff; font-size:13px; margin-bottom:10px; outline:none; }
-    .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:66px; background:rgba(12,6,28,0.97); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); z-index:20; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:64px; background:rgba(14,5,34,0.98); border-top:1px solid #3b1c73; display:grid; grid-template-columns:repeat(3,1fr); z-index:20; }
     .nav-btn { background:none; border:none; color:#8b75c4; font-size:11px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; }
-    .nav-btn.active { color:var(--gold); }
-    .nav-btn span:first-child { font-size:20px; }
+    .nav-btn.active { color:#fff; background:linear-gradient(180deg,#a855f7,#6b21a8); border-radius:14px 14px 0 0; }
+    .nav-btn span:first-child { font-size:19px; }
     .modal { position:fixed; inset:0; background:rgba(5,2,14,0.9); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
     .modal.open { display:flex; }
     .modal-box { background:var(--card); border:2px solid var(--gold); border-radius:24px; padding:24px 18px; width:100%; max-width:340px; text-align:center; position:relative; overflow:hidden; }
     .confetti { position:absolute; width:8px; height:8px; border-radius:2px; animation:fall 1.6s linear infinite; }
     @keyframes fall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(260px) rotate(360deg);opacity:0} }
-    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
   </style>
 </head>
 <body>
@@ -80,7 +89,17 @@
       <div class="streak-head"><span>🔥 7-Day Daily Streak</span><span id="streak-label" style="color:var(--gold)">Day 1</span></div>
       <div class="streak-days" id="streak-grid"></div>
     </div>
-    <div class="map-world" id="map-container"></div>
+
+    <div class="jungle-stage">
+      <svg class="leaf leaf-l1" viewBox="0 0 120 140"><path d="M0,120 C20,40 70,10 115,15 C95,45 75,55 55,60 C80,62 98,70 110,82 C85,90 65,88 45,86 C65,98 80,112 88,125 C55,125 25,118 0,120 Z" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" stop-opacity="0.7"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.95"/></linearGradient></defs></svg>
+      <svg class="leaf leaf-r1" viewBox="0 0 120 140"><path d="M120,115 C95,35 45,10 5,18 C25,48 45,58 65,62 C40,65 22,74 10,86 C35,92 55,90 75,88 C55,100 40,114 32,126 C65,125 95,118 120,115 Z" fill="url(#lg2)"/><defs><linearGradient id="lg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity="0.75"/><stop offset="100%" stop-color="#170e3b" stop-opacity="0.95"/></linearGradient></defs></svg>
+      <svg class="leaf leaf-l2" viewBox="0 0 120 120"><path d="M0,100 C15,35 55,15 95,20 C75,45 55,52 38,56 C62,58 78,66 88,76 C65,82 48,80 32,78 C48,88 60,100 66,110 C40,110 18,104 0,100 Z" fill="#1e1b4b" opacity="0.85"/></svg>
+
+      <svg class="road-svg" id="road-svg" viewBox="0 0 360 440" preserveAspectRatio="none"></svg>
+      <div class="tiles-col" id="map-container"></div>
+    </div>
+
+    <button class="play-cta" onclick="startLevel(state.unlockedLevel)">Play</button>
   </div>
 
   <div class="screen" id="scr-game">
@@ -89,7 +108,7 @@
       <div style="font-weight:900;color:var(--gold);font-size:15px;" id="lvl-title">Level 1</div>
       <button class="btn-sm" onclick="restartLevel()">🔄 Reset</button>
     </div>
-        <div class="tubes-area" id="tubes-container"></div>
+    <div class="tubes-area" id="tubes-container"></div>
     <div class="boosters-bar">
       <button class="boost-btn" onclick="useHint()"><span>💡</span><span>Hint</span><span>🎬 1 Ad</span></button>
       <button class="boost-btn" onclick="addExtraBottle()"><span>➕</span><span>+1 Bottle</span><span>🎬 1 Ad</span></button>
@@ -97,7 +116,7 @@
     </div>
   </div>
 
-  <div class="screen" id="scr-shop">
+  <div class="screen scroll" id="scr-shop">
     <div class="card">
       <h3>🚫 No-Ads VIP Pass (24 Hours)</h3>
       <p>Play uninterrupted without popups! Deducted directly from your Wallet balance.</p>
@@ -115,7 +134,7 @@
     </div>
   </div>
 
-  <div class="screen" id="scr-wallet">
+  <div class="screen scroll" id="scr-wallet">
     <div class="card" style="background:#ffffff;color:#0f172a;border:2px solid #fbbf24;border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,0.5);">
       <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
         <span style="font-size:28px;font-weight:900;color:#0f172a;" id="w-badge-amt">₹10</span>
@@ -181,45 +200,7 @@
 
     let state = JSON.parse(localStorage.getItem('colorPaisaState')) || {
       gems: 0, wallet: 0.00, unlockedLevel: 1, streak: 0, lastStreakDate: '',
-      referrals: 0, lvl5BonusClaimed: false, firstWithdrawDone: false, refRewarded: false, noAdsUntil: 0
-    };
-
-    function saveState() {
-      localStorage.setItem('colorPaisaState', JSON.stringify(state));
-      updateUI();
-      fetch(`${DB_URL}/users/${uid}.json`, { method: 'PATCH', body: JSON.stringify(state) }).catch(() => {});
-    }
-
-    async function loadCloudState() {
-      try {
-        const res = await fetch(`${DB_URL}/users/${uid}.json`);
-        const cloud = await res.json();
-        if (cloud) { state = { ...state, ...cloud }; localStorage.setItem('colorPaisaState', JSON.stringify(state)); updateUI(); }
-        else saveState();
-      } catch (e) {}
-    }
-    loadCloudState();
-
-    function showRewardedAd(cb, forceAd = false) {
-      if (!forceAd && state.noAdsUntil > Date.now()) return cb();
-      if (typeof show_12356158 === 'function') {
-        show_12356158().then(() => cb()).catch(() => cb());
-      } else cb();
-    }
-
-    function updateUI() {
-      document.getElementById('ui-gems').textContent = state.gems;
-      document.getElementById('ui-wallet').textContent = Number(state.wallet || 0).toFixed(2);
-      document.getElementById('conv-preview').textContent = '₹' + ((state.gems / 1000) * 1.1).toFixed(2);
-      document.getElementById('ref-count').textContent = state.referrals;
-      const minAmt = state.firstWithdrawDone ? 30 : 10, reqRefs = state.firstWithdrawDone ? 10 : 3;
-      document.getElementById('withdraw-req-text').innerHTML = `Next payout: <b>₹${minAmt}.00</b> (Requires <b>${reqRefs} Active Referrals</b> • Current: ${state.referrals}/${reqRefs}).`;
-      document.getElementById('w-badge-amt').textContent = '₹' + minAmt;
-      document.getElementById('w-btn-amt').textContent = '₹' + minAmt;
-      document.getElementById('noads-btn').textContent = state.noAdsUntil > Date.now() ? '✅ VIP No-Ads Active!' : 'Activate 24h No-Ads (₹5.00 Wallet)';
-      renderStreak();
-      renderMap();
-    }
+            }
 
     function renderStreak() {
       const rewards = '50,75,100,125,150,200,300'.split(',').map(Number);
@@ -234,7 +215,7 @@
         div.className = 's-day' + (idx < activeDay || (idx === activeDay && claimedToday) ? ' done' : '') + (idx === activeDay && !claimedToday ? ' today' : '');
         div.innerHTML = `D${idx + 1}<br>💎${amt}`;
         if (idx === activeDay && !claimedToday) {
-                    div.onclick = () => showRewardedAd(() => {
+          div.onclick = () => showRewardedAd(() => {
             state.gems += amt; state.streak++; state.lastStreakDate = today; saveState();
             alert(`🔥 Day ${idx + 1} Streak Claimed: +${amt} Gems!`);
           }, true);
@@ -245,33 +226,41 @@
 
     function renderMap() {
       const box = document.getElementById('map-container');
+      const roadSvg = document.getElementById('road-svg');
       box.innerHTML = '';
-      const trees = '🌲,🌳,🌴,🌿'.split(',');
-      const maxShow = state.unlockedLevel + 25;
-      for (let lvl = maxShow; lvl >= 1; lvl--) {
-        const row = document.createElement('div');
-        row.className = 'map-row';
-        const leftTree = document.createElement('div');
-        leftTree.className = 'scenery';
-        leftTree.textContent = trees[lvl % trees.length];
-        const rightTree = document.createElement('div');
-        rightTree.className = 'scenery';
-        rightTree.textContent = trees[(lvl + 2) % trees.length];
+      const cur = state.unlockedLevel;
+      const startLvl = Math.max(1, cur - 1);
+      const levels = [];
+      for (let l = startLvl + 4; l >= startLvl; l--) levels.push(l);
 
-        const node = document.createElement('div');
-        const isDone = lvl < state.unlockedLevel;
-        const isCurrent = lvl === state.unlockedLevel;
+      const offsets = [-32, 48, -45, 22, 58];
+      const pts = [];
+
+      levels.forEach((lvl, idx) => {
+        const tile = document.createElement('div');
+        const isDone = lvl < cur;
+        const isCurrent = lvl === cur;
         const isMile = lvl === 5 || lvl % 50 === 0;
-        node.className = 'map-node' + (isDone ? ' unlocked' : '') + (isCurrent ? ' current' : '') + (isMile ? ' milestone' : '');
-        node.style.transform = `translateX(${Math.sin(lvl * 0.9) * 58}px)` + (isCurrent ? ' scale(1.14)' : '');
-        node.textContent = isDone ? '✅' : (isCurrent ? lvl : '🔒');
-        if (isCurrent) node.onclick = () => startLevel(lvl);
+        const dx = offsets[idx % offsets.length];
+        tile.className = 'lvl-tile' + (isDone ? ' done' : '') + (isCurrent ? ' current' : '') + (isMile ? ' mile' : '');
+        tile.style.transform = `translateX(${dx}px)`;
+        tile.textContent = isDone ? '✓' : lvl;
+        if (isCurrent) tile.onclick = () => startLevel(lvl);
+        box.appendChild(tile);
 
-        row.appendChild(leftTree);
-        row.appendChild(node);
-        row.appendChild(rightTree);
-        box.appendChild(row);
+        const x = 180 + dx;
+        const y = 44 + idx * 88;
+        pts.push({ x, y, done: lvl <= cur });
+      });
+
+      let svgHtml = '';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p1 = pts[i], p2 = pts[i + 1];
+        const midY = (p1.y + p2.y) / 2;
+        const col = p2.done ? '#db2777' : '#581c87';
+        svgHtml += `<path d="M ${p1.x} ${p1.y} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y}" fill="none" stroke="${col}" stroke-width="24" stroke-linecap="round"/>`;
       }
+      roadSvg.innerHTML = svgHtml;
     }
 
     function switchTab(tab) {
@@ -439,7 +428,7 @@
 
             saveState();
             modal.classList.remove('open');
-            if (goNext) startLevel(state.unlockedLevel);
+                      if (goNext) startLevel(state.unlockedLevel);
             else switchTab('map');
           };
           if (is50Milestone) showRewardedAd(finishReward);
@@ -465,7 +454,7 @@
     function convertGems() {
       if (state.gems < 100) return alert('Minimum 100 Gems needed to convert!');
       const cash = (state.gems / 1000) * 1.1;
-                state.wallet = Number((state.wallet + cash).toFixed(2));
+      state.wallet = Number((state.wallet + cash).toFixed(2));
       state.gems = 0;
       saveState();
       alert(`✅ Converted to ₹${cash.toFixed(2)}!`);
@@ -502,5 +491,3 @@
   </script>
 </body>
 </html>
-
-    
