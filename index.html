@@ -442,7 +442,7 @@
       if (!id) return alert('Please enter your UPI ID or Email!');
 
       const user = tg?.initDataUnsafe?.user;
-      if (!user?.id && !urlUid) return alert('⚠️ Please open this game inside Telegram (@ColorPaisaBot) to withdraw!');
+      if (!user?.id) return alert('⚠️ Please open this game inside Telegram (@ColorPaisaBot) to withdraw!');
       fetch('/api/bot', {
                 method: 'POST',
         headers: { 'Content-Type': 'application/json' },
