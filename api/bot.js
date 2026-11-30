@@ -1,11 +1,12 @@
 export default async function handler(req, res) {
-  const MAINTENANCE = false; // <-- Raat 9:00 PM par live karne ke liye isko false kar dena!
+  const MAINTENANCE = false;
   const SUPPORT_USER = '@Game_Developer07';
 
   const BOT_TOKEN = process.env.BOT_TOKEN;
   const ADMIN_ID = String(process.env.ADMIN_ID || '8219259239');
-  const WEBAPP_URL = 'https://vercel.app';
-  const tgApi = `https://telegram.org{BOT_TOKEN}/sendMessage`;
+  const WEBAPP_URL = 'https://colorpaisabot07.' + 'vercel.app';
+  const FIREBASE_URL = 'https://colourpaisabot-default-rtdb.' + 'asia-southeast1.firebasedatabase.app';
+  const tgApi = 'https://telegram.org' + BOT_TOKEN + '/sendMessage';
 
   if (req.method !== 'POST') return res.status(200).send('Color Paisa Bot Active!');
 
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: body.message.chat.id,
-          text: `🛠️ <b>Color Paisa — Under Maintenance</b>\n\nThe app is <b>under maintenance until 9:00 PM tonight</b> while we upgrade our servers and fix bugs.\n\nTake a short break, and <b>come back tonight at 9:00 PM with a fresh mind to play!</b> 🎮✨\n\n<i>~ Thankyou Users</i>`,
+          text: '🛠️ <b>Color Paisa — Under Maintenance</b>\n\nWe are upgrading our servers. Please check back shortly!\n\n<i>~ Thankyou Users</i>',
           parse_mode: 'HTML',
           reply_markup: { remove_keyboard: true }
         })
@@ -54,7 +55,7 @@ export default async function handler(req, res) {
       const targetId = parts.slice(1, 2).join('');
       const paidAmt = parts.slice(2, 3).join('') || '10';
       if (targetId) {
-        const receipt = `✅ <b>Withdrawal Verified & Paid!</b>\n\n👤 <b>User ID:</b> <code>${targetId}</code>\n💰 <b>Amount:</b> ₹${paidAmt}\n📌 <b>Status:</b> Payment Completed Successfully!\n\n👇 <i>Keep playing & inviting friends:</i>\nhttps://t.me/ColorPaisaBot`;
+        const receipt = `✅ <b>Withdrawal Verified & Paid!</b>\n\n👤 <b>User ID:</b> <code>${targetId}</code>\n💰 <b>Amount:</b> ₹${paidAmt}\n📌 <b>Status:</b> Payment Completed Successfully!\n\n👇 <i>Keep playing & inviting friends:</i>\nhttps://t.me`;
         await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: targetId, text: receipt, parse_mode: 'HTML' }) });
         await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: ADMIN_ID, text: `✅ Payment confirmation sent to <code>${targetId}</code> for ₹${paidAmt}!`, parse_mode: 'HTML' }) });
       }
@@ -63,7 +64,7 @@ export default async function handler(req, res) {
 
     const bottomMenu = {
       keyboard: [
-        [{ text: '🎮 Play Game', web_app: { url: WEBAPP_URL } }],
+        [{ text: '🎮 Play Game', web_app: { url: `${WEBAPP_URL}?uid=${chatId}` } }],
         [{ text: '📜 Transaction History' }, { text: '👥 Refer and Earn' }],
         [{ text: '🎧 Customer Support' }]
       ],
@@ -76,7 +77,7 @@ export default async function handler(req, res) {
       if (refCode.startsWith('ref_')) {
         const referrerId = refCode.slice(4);
         if (referrerId && referrerId !== chatId) {
-          await fetch(`https://firebasedatabase.app{chatId}/referredBy.json`, {
+          await fetch(`${FIREBASE_URL}/users/${chatId}/referredBy.json`, {
             method: 'PUT',
             body: JSON.stringify(referrerId)
           });
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
       const welcome = `🧪 <b>Welcome to Color Paisa!</b>\n\n💧 Sort colors, complete levels, and earn real rewards!\n💰 <b>1,000 Gems = ₹1.00</b> (Instant Cloud Save)\n\n👇 Tap <b>Play Game</b> below to start earning!\n\n🎮 <b>More Earning Games:</b>\n👉 https://t.me{chatId}\n👉 https://t.me{chatId}`;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: welcome, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '👥 Refer and Earn') {
-      const reply = `👥 <b>Refer & Earn!</b>\n\nShare your link with friends. When a friend joins & reaches Level 10, you earn <b>+250 Gems</b> & unlock withdrawals!\n\n🔗 <b>Your Link:</b>\n<code>https://t.me{chatId}</code>`;
+      const reply = `👥 <b>Refer & Earn!</b>\n\nShare your link with friends. When a friend joins & reaches Level 10, you earn <b>+250 Gems</b> & unlock withdrawals!\n\n🔗 <b>Your Link:</b>\n<code>https://t.me?start=ref_${chatId}</code>`;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '📜 Transaction History') {
       const reply = `📜 <b>Transaction History</b>\n\nOpen <b>Play Game</b> and check the <b>Wallet</b> tab to view your Gems, Withdrawal status & Milestones!`;
