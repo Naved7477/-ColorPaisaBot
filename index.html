@@ -145,17 +145,16 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.ready(); }
 
-    const DB_URL = 'https://firebasedatabase.app';
+        const DB_URL = 'https://colourpaisabot-default-rtdb.' + 'asia-southeast1.firebasedatabase.app';
+    
     let tgUser = tg?.initDataUnsafe?.user;
     if (!tgUser?.id && tg?.initData) {
       try { tgUser = JSON.parse(new URLSearchParams(tg.initData).get('user')); } catch (e) {}
     }
-    if (!tgUser?.id && !tg?.platform) {
-      document.body.innerHTML = `<div style="display:flex;height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;"><div><h2>⚠️ Telegram Required</h2><p style="color:#94a3b8;margin-top:8px;">Please open this game inside <b>@ColorPaisaBot</b> on Telegram!</p></div></div>`;
-      throw new Error('Telegram only');
-    }
-    const uid = String(tgUser?.id || 'tg_' + Math.floor(Math.random() * 900000 + 100000));
-
+    const urlUid = new URLSearchParams(location.search).get('uid');
+    const uid = String(tgUser?.id || urlUid || localStorage.getItem('cp_uid') || ('tg_' + Math.floor(Math.random() * 900000 + 100000)));
+    localStorage.setItem('cp_uid', uid);
+  
     let state = JSON.parse(localStorage.getItem('colorPaisaState')) || {
       gems: 0, wallet: 0.00, unlockedLevel: 1, streak: 0, lastStreakDate: '',
       referrals: 0, lvl5BonusClaimed: false, firstWithdrawDone: false, refRewarded: false
