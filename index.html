@@ -16,6 +16,12 @@
     .pill { background:var(--card); border:1px solid var(--bdr); padding:5px 10px; border-radius:20px; font-size:13px; font-weight:800; }
     .pill.wallet { background:linear-gradient(180deg,#291d06,#171003); border:1.5px solid var(--gold); color:var(--gold); box-shadow:0 0 12px rgba(251,191,36,.3); padding:5px 12px; }
     .pill.gems { border-color:#38bdf8; color:#7dd3fc; }
+        .bg-leaf { position:fixed; pointer-events:none; z-index:1; opacity:0.88; filter:drop-shadow(0 12px 18px rgba(0,0,0,0.65)); }
+    .bg-leaf.l1 { left:-26px; top:24%; width:130px; animation:swayL 4.5s ease-in-out infinite; }
+    .bg-leaf.r1 { right:-26px; top:48%; width:140px; animation:swayR 5.2s ease-in-out infinite; }
+    .bg-leaf.l2 { left:-20px; bottom:18%; width:110px; animation:swayL 6s ease-in-out infinite; }
+    @keyframes swayL { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(4deg)} }
+    @keyframes swayR { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-4deg)} }
     .main { flex:1; overflow-y:auto; padding:14px 14px 145px; scroll-behavior:smooth; }
     .screen { display:none; }
     .screen.active { display:block; }
@@ -80,6 +86,22 @@
   </div>
   <div class="main" id="main-scroll">
     <div id="screen-map" class="screen active">
+          <svg class="bg-leaf l1" viewBox="0 0 160 180">
+      <defs><linearGradient id="mBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/><stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.9"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.98"/></linearGradient></defs>
+      <path d="M-10,160 C10,75 65,15 145,20 C125,52 98,64 72,70 C105,74 130,86 148,104 C115,112 88,108 62,104 C92,120 112,138 122,158 C80,158 35,152 -10,160 Z" fill="url(#mBlue)"/>
+      <path d="M5,152 Q65,92 135,28" stroke="#7dd3fc" stroke-width="2.5" fill="none" opacity="0.45" stroke-linecap="round"/>
+    </svg>
+    <svg class="bg-leaf r1" viewBox="0 0 170 190">
+      <defs><linearGradient id="mTeal" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.8"/><stop offset="50%" stop-color="#1e40af" stop-opacity="0.92"/><stop offset="100%" stop-color="#090514" stop-opacity="0.98"/></linearGradient></defs>
+      <path d="M180,155 C145,55 85,12 10,25 C35,62 65,75 95,82 C58,86 30,98 12,116 C48,124 78,120 106,116 C78,134 56,154 44,174 C92,172 138,162 180,155 Z" fill="url(#mTeal)"/>
+      <path d="M162,148 Q95,88 22,34" stroke="#67e8f9" stroke-width="3" fill="none" opacity="0.5" stroke-linecap="round"/>
+    </svg>
+    <svg class="bg-leaf l2" viewBox="0 0 150 160">
+      <defs><linearGradient id="mPurp" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7" stop-opacity="0.65"/><stop offset="60%" stop-color="#3b0764" stop-opacity="0.92"/><stop offset="100%" stop-color="#090514" stop-opacity="0.98"/></linearGradient></defs>
+      <path d="M-10,145 C12,60 65,15 125,22 C102,52 78,62 55,68 C86,72 108,84 122,100 C92,108 68,104 46,100 C72,116 90,132 98,148 C62,148 25,142 -10,145 Z" fill="url(#mPurp)"/>
+      <path d="M2,138 Q55,84 114,30" stroke="#d8b4fe" stroke-width="2.2" fill="none" opacity="0.4" stroke-linecap="round"/>
+    </svg>
+      
       <div class="streak-card">
         <div class="streak-top">
           <strong style="font-size:13px; color:var(--gold);">🔥 7-Day Streak (<span id="ui-streak">0</span>/7)</strong>
@@ -119,6 +141,40 @@
       </div>
     </div>
     <div id="screen-wallet" class="screen">
+          <div style="background:#ffffff;color:#0f172a;border:2px solid #fbbf24;border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,0.5);margin-top:12px;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
+        <span style="font-size:28px;font-weight:900;color:#0f172a;">₹<span id="min-wd">10</span></span>
+        <span style="background:linear-gradient(90deg,#1f1147,#3c2673);color:#fbbf24;font-size:12px;font-weight:800;padding:5px 14px;border-radius:20px;">Withdraw Reward</span>
+      </div>
+      <h3 style="color:#0f172a;font-size:18px;font-weight:900;margin-bottom:4px;">Redeem Your Reward</h3>
+      <p style="color:#475569;font-size:12px;margin-bottom:10px;">Requires <b>3 Active Referrals</b> (First ₹10) / <b>10 Referrals</b> (₹30). Current: <b id="ui-refs">0</b></p>
+      <button onclick="inviteFriend()" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #5b37b0;background:#f3e8ff;color:#3b0764;font-weight:800;font-size:13px;margin-bottom:12px;cursor:pointer;">👥 Invite Friend on Telegram</button>
+      <div style="border:2px solid #5b37b0;border-radius:16px;padding:12px;margin-bottom:14px;background:#f8fafc;">
+        <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:6px;">🔘 Mobile Number (UPI Linked) / Redeem ID</div>
+        <select id="payout-method" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;margin-bottom:8px;font-weight:700;padding:10px;border-radius:10px;width:100%;">
+          <option value="UPI">Mobile Number (UPI Linked) / UPI ID</option>
+          <option value="REDEEM">Google Play Redeem Code (Email)</option>
+        </select>
+        <input type="text" id="payout-id" placeholder="Enter Mobile Number / UPI ID" style="background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;font-weight:800;margin-bottom:0;padding:11px;border-radius:10px;width:100%;" />
+      </div>
+      <button onclick="requestWithdraw()" style="width:100%;padding:14px;border:none;background:linear-gradient(90deg,#0284c7,#10b981);color:#ffffff;box-shadow:0 6px 16px rgba(2,132,199,0.35);border-radius:24px;font-size:15px;font-weight:900;cursor:pointer;">Confirm & Withdraw ₹<span id="w-btn-amt">10</span></button>
+    </div>
+
+    <div id="vtion-success" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,#090514 0%,#1f1147 55%,#e2e8f0 100%);z-index:999;align-items:center;justify-content:center;padding:24px;">
+      <div style="width:100%;max-width:350px;text-align:center;">
+        <div style="font-weight:900;font-size:18px;letter-spacing:2px;color:#fbbf24;margin-bottom:20px;">COLOR PAISA</div>
+        <h1 style="color:#fff;font-size:26px;font-weight:900;line-height:1.25;margin-bottom:10px;">Great!<br>Your Redemption Successful</h1>
+        <p style="color:#e9d5ff;font-size:13px;line-height:1.5;margin-bottom:22px;">Your <b id="succ-amt-1" style="color:#fbbf24;">₹10</b> Reward has been processed. You'll receive a confirmation shortly</p>
+        <div style="background:#fff;color:#0f172a;border-radius:22px;padding:22px 18px;box-shadow:0 14px 35px rgba(0,0,0,0.3);margin-bottom:24px;">
+          <div style="font-size:34px;font-weight:900;margin-bottom:2px;" id="succ-amt-2">₹10</div>
+          <div style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:12px;">Amount Redeemed</div>
+          <div style="background:linear-gradient(90deg,#1f1147,#0284c7,#10b981);color:#fff;font-weight:800;font-size:13px;padding:7px;border-radius:8px;margin-bottom:12px;">1,000 Gems = ₹1</div>
+          <div style="background:#f1f5f9;padding:12px;border-radius:12px;font-size:13px;"><b>Stay with Color Paisa</b><br><span style="color:#475569;font-size:12px;">for your next reward!</span></div>
+        </div>
+        <button onclick="document.getElementById('vtion-success').style.display='none';switchTab('map');" style="width:100%;padding:14px;border-radius:26px;border:2px solid #0284c7;background:#fff;color:#0f172a;font-weight:900;font-size:15px;cursor:pointer;">Back to Dashboard</button>
+      </div>
+    </div>
+      
       <div class="card">
         <h3>💎 Convert Gems to Real Cash</h3>
         <p>Rate: <b>1,000 Gems = ₹1.00</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.</p>
@@ -126,21 +182,9 @@
       </div>
       <div class="card" id="loyalty-card" style="display:none; border-color:var(--gold);">
         <h3>🎁 Post-Payout Loyalty Bonus!</h3>
-        <p>Congrats on your withdrawal! Watch 2 ads to claim your <b>₹2.00 Loyalty Cashback</b>.</p>
+        <p>Congrats on your withdrawal! Watch 2 ads to claim your <b>+500 Gems</b>00 Loyalty Cashback</b>.</p>
         <button class="btn-gold" onclick="claimPostPayoutLoyalty()">Watch 2 Ads & Claim ₹2.00</button>
       </div>
-      <div class="card">
-        <h3>💸 Withdraw Earnings</h3>
-        <p id="ref-status">🔒 <b>1 Active Referral</b> required for First Withdrawal (₹10 Min). Next withdrawals: ₹30 Min.</p>
-        <button class="btn-small" style="width:100%; margin-bottom:12px; border-color:var(--gold);" onclick="inviteFriend()">👥 Invite Friend on Telegram (<span id="ui-refs">0</span>/1)</button>
-        <select id="payout-method">
-          <option value="UPI">UPI Transfer (GPay / PhonePe / Paytm)</option>
-          <option value="REDEEM">Google Play Redeem Code</option>
-        </select>
-            <input type="text" id="payout-id" placeholder="Enter UPI ID or Gmail (for Redeem Code)" />
-        <button class="btn-primary" onclick="requestWithdraw()">Withdraw Now (Min ₹<span id="min-wd">10</span>)</button>
-      </div>
-    </div>
   </div>
   <div class="play-dock" id="play-dock">
     <button class="btn-candy-play" onclick="startLevel(state.unlockedLevel)">Play Level <span id="btn-play-lvl">1</span></button>
