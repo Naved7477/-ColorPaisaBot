@@ -4,8 +4,8 @@ export default async function handler(req, res) {
 
   const BOT_TOKEN = process.env.BOT_TOKEN;
   const ADMIN_ID = String(process.env.ADMIN_ID || '8219259239');
-  const WEBAPP_URL = 'https://colorpaisabot07.' + 'vercel.app';
-  const FIREBASE_URL = 'https://colourpaisabot-default-rtdb.' + 'asia-southeast1.firebasedatabase.app';
+  const WEBAPP_URL = 'https://vercel.app';
+  const FIREBASE_URL = 'https://firebasedatabase.app';
   const tgApi = 'https://telegram.org' + BOT_TOKEN + '/sendMessage';
 
   if (req.method !== 'POST') return res.status(200).send('Color Paisa Bot Active!');
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: body.message.chat.id,
-          text: '🛠️ <b>Color Paisa — Under Maintenance</b>\n\nWe are upgrading our servers. Please check back shortly!\n\n<i>~ Thankyou Users</i>',
+          text: '🛠️ <b>Color Paisa — Under Maintenance</b>\n\nWe are upgrading our servers. Please check back shortly!',
           parse_mode: 'HTML',
           reply_markup: { remove_keyboard: true }
         })
@@ -30,14 +30,14 @@ export default async function handler(req, res) {
   }
 
   if (body.type === 'withdraw') {
-    const userMsg = `⏳ <b>Withdrawal Request Sent!</b>\n\n💰 <b>Amount:</b> ₹${body.amount}\n🏦 <b>Method:</b> ${body.method}\n🔍 <b>Status:</b> Under Verification (Usually completed within 24 hours).\n\n<i>Thank you for playing Color Paisa!</i>`;
+    const userMsg = `⏳ <b>Withdrawal Request Sent!</b>\n\n💰 <b>Amount:</b> ₹${body.amount}\n💳 <b>Method:</b> ${body.method}\n🆔 <b>Details:</b> <code>${body.payoutId}</code>\n\n🔍 <b>Status:</b> Under Verification (24–48 hours). You will receive an official receipt here once paid!`;
     await fetch(tgApi, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: body.userId, text: userMsg, parse_mode: 'HTML' })
     });
 
-    const adminMsg = `💸 <b>NEW WITHDRAWAL REQUEST!</b>\n\n👤 <b>User:</b> ${body.name} (<code>${body.userId}</code>)\n💰 <b>Amount:</b> ₹${body.amount}\n🏦 <b>Method:</b> ${body.method}\n🆔 <b>Details:</b> <code>${body.payoutId}</code>\n\n✅ <i>After sending payment, confirm via bot:</i>\n<code>/pay ${body.userId} ${body.amount}</code>`;
+    const adminMsg = `🚨 <b>NEW WITHDRAWAL REQUEST!</b>\n\n👤 <b>User:</b> ${body.name} (<code>${body.userId}</code>)\n💰 <b>Amount:</b> ₹${body.amount}\n💳 <b>Method:</b> ${body.method}\n🆔 <b>ID:</b> <code>${body.payoutId}</code>\n\n✅ To send paid receipt, reply:\n<code>/pay ${body.userId} ${body.amount}</code>`;
     await fetch(tgApi, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -55,9 +55,9 @@ export default async function handler(req, res) {
       const targetId = parts.slice(1, 2).join('');
       const paidAmt = parts.slice(2, 3).join('') || '10';
       if (targetId) {
-        const receipt = `✅ <b>Withdrawal Verified & Paid!</b>\n\n👤 <b>User ID:</b> <code>${targetId}</code>\n💰 <b>Amount:</b> ₹${paidAmt}\n📌 <b>Status:</b> Payment Completed Successfully!\n\n👇 <i>Keep playing & inviting friends:</i>\nhttps://t.me`;
+        const receipt = `✅ <b>Withdrawal Verified & Paid!</b>\n\n🆔 <b>User ID:</b> <code>${targetId}</code>\n💰 <b>Amount Paid:</b> ₹${paidAmt}\n🎉 Thank you for playing <b>Color Paisa</b>! Keep sorting & earning!`;
         await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: targetId, text: receipt, parse_mode: 'HTML' }) });
-        await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: ADMIN_ID, text: `✅ Payment confirmation sent to <code>${targetId}</code> for ₹${paidAmt}!`, parse_mode: 'HTML' }) });
+        await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: ADMIN_ID, text: `✅ Paid receipt sent to <code>${targetId}</code> for ₹${paidAmt}!`, parse_mode: 'HTML' }) });
       }
       return res.status(200).json({ ok: true });
     }
@@ -65,8 +65,8 @@ export default async function handler(req, res) {
     const bottomMenu = {
       keyboard: [
         [{ text: '🎮 Play Game', web_app: { url: `${WEBAPP_URL}?uid=${chatId}` } }],
-        [{ text: '📜 Transaction History' }, { text: '👥 Refer and Earn' }],
-        [{ text: '🎧 Customer Support' }]
+        [{ text: '💳 Transaction History' }, { text: '👥 Refer and Earn' }],
+        [{ text: '📜 Rules' }, { text: '🎧 Customer Support' }]
       ],
       resize_keyboard: true,
       is_persistent: true
@@ -83,13 +83,24 @@ export default async function handler(req, res) {
           });
         }
       }
-      const welcome = `🧪 <b>Welcome to Color Paisa!</b>\n\n💧 Sort colors, complete levels, and earn real rewards!\n💰 <b>1,000 Gems = ₹1.00</b> (Instant Cloud Save)\n\n👇 Tap <b>Play Game</b> below to start earning!\n\n🎮 <b>More Earning Games:</b>\n👉 https://t.me{chatId}\n👉 https://t.me{chatId}`;
+
+      const welcome = `🧪 <b>Welcome to Color Paisa!</b>\n\n🎨 Sort colors, complete levels, and earn real rewards!\n💎 <b>1,000 Gems = ₹1.00</b>\n🎁 Complete <b>Level 5</b> for a <b>₹5.00 Cash Bonus</b>!\n\n👇 Tap <b>🎮 Play Game</b> below to start earning!`;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: welcome, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '👥 Refer and Earn') {
-      const reply = `👥 <b>Refer & Earn!</b>\n\nShare your link with friends. When a friend joins & reaches Level 10, you earn <b>+250 Gems</b> & unlock withdrawals!\n\n🔗 <b>Your Link:</b>\n<code>https://t.me?start=ref_${chatId}</code>`;
+      const refLink = 'https://t.me' + 'ColorPaisaBot?start=ref_' + chatId;
+      const reply = `👥 <b>Refer & Earn (+1,000 Gems)!</b>\n\nShare your invite link with friends. When a friend joins & reaches <b>Level 10</b>, you earn <b>+1,000 Gems (₹1.00)</b> & unlock lifetime withdrawals (2 active referrals required)!\n\n🔗 <b>Your Invite Link:</b>\n<code>${refLink}</code>`;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
-    } else if (text === '📜 Transaction History') {
-      const reply = `📜 <b>Transaction History</b>\n\nOpen <b>Play Game</b> and check the <b>Wallet</b> tab to view your Gems, Withdrawal status & Milestones!`;
+    } else if (text === '📜 Rules') {
+      const reply = `📜 <b>Color Paisa — Official Rules</b>\n\n` +
+        `🚨 <b><u>IMPORTANT REFERRAL RULE:</u></b>\n` +
+        `👉 <b>2 Active Referrals (reaching Level 10+)</b> are mandatory once to unlock <b>Lifetime Withdrawals</b>!\n` +
+        `👉 Every valid referral gives you <b>+1,000 Gems (₹1.00)</b> instantly.\n\n` +
+        `💎 <b>Conversion:</b> 1,000 Gems = ₹1.00 (+10% Bonus).\n` +
+        `💸 <b>Minimum Payout:</b> ₹10 (First time), then ₹30+.\n` +
+        `🚫 <b>Anti-Cheat:</b> Multiple/fake accounts on the same device will be permanently banned.`;
+      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
+    } else if (text === '💳 Transaction History') {
+      const reply = `💳 <b>Transaction History</b>\n\nOpen <b>🎮 Play Game</b> and check the <b>Wallet</b> tab to view your Gems, convert to cash, or withdraw via UPI / Google Play Redeem Code!`;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '🎧 Customer Support') {
       const reply = `🎧 <b>Customer Support</b>\n\nNeed help with payouts or referrals? Contact our official support team: ${SUPPORT_USER}`;
