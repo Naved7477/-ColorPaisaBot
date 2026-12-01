@@ -141,22 +141,32 @@
       </div>
     </div>
     <div id="screen-wallet" class="screen">
-          <div style="background:#ffffff;color:#0f172a;border:2px solid #fbbf24;border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,0.5);margin-top:12px;">
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
-        <span style="font-size:28px;font-weight:900;color:#0f172a;">₹<span id="min-wd">10</span></span>
+              <div class="card">
+      <h3>👥 Refer & Earn (+1,000 Gems)</h3>
+      <p>Invite friends! When a friend joins & reaches <b>Level 10</b>, you get <b>+1,000 Gems (₹1.00)</b> & unlock lifetime withdrawals. Active Referrals: <b id="ui-refs" style="color:var(--gold)">0</b></p>
+      <button class="btn-gold" onclick="inviteFriend()">📤 Share Invite Link on Telegram</button>
+    </div>
+
+    <div style="background:#ffffff;color:#0f172a;border:2px solid #fbbf24;border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,0.5);margin-bottom:14px;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
+        <span style="font-size:28px;font-weight:900;color:#0f172a;">₹<span id="top-wd-amt">10</span></span>
         <span style="background:linear-gradient(90deg,#1f1147,#3c2673);color:#fbbf24;font-size:12px;font-weight:800;padding:5px 14px;border-radius:20px;">Withdraw Reward</span>
       </div>
       <h3 style="color:#0f172a;font-size:18px;font-weight:900;margin-bottom:4px;">Redeem Your Reward</h3>
-      <p style="color:#475569;font-size:12px;margin-bottom:10px;">Requires <b>3 Active Referrals</b> (First ₹10) / <b>10 Referrals</b> (₹30). Current: <b id="ui-refs">0</b></p>
-      <button onclick="inviteFriend()" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #5b37b0;background:#f3e8ff;color:#3b0764;font-weight:800;font-size:13px;margin-bottom:12px;cursor:pointer;">👥 Invite Friend on Telegram</button>
+      <p style="color:#475569;font-size:12px;margin-bottom:12px;">Requires <b>2 Active Referrals</b> once for lifetime unlock • Min ₹<span id="min-wd">10</span>.</p>
+
       <div style="border:2px solid #5b37b0;border-radius:16px;padding:12px;margin-bottom:14px;background:#f8fafc;">
-        <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:6px;">🔘 Mobile Number (UPI Linked) / Redeem ID</div>
-        <select id="payout-method" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;margin-bottom:8px;font-weight:700;padding:10px;border-radius:10px;width:100%;">
+        <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:5px;">1️⃣ Enter Withdrawal Amount</div>
+        <input type="number" id="payout-amount" placeholder="Enter Amount (e.g. 10)" oninput="const v=this.value||document.getElementById('min-wd').innerText;document.getElementById('top-wd-amt').innerText=v;document.getElementById('w-btn-amt').innerText=v;" style="background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;margin-bottom:10px;font-weight:900;padding:11px;border-radius:10px;width:100%;" />
+
+        <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:5px;">2️⃣ Select Payout Method & Details</div>
+        <select id="payout-method" onchange="document.getElementById('payout-id').placeholder = this.value==='UPI' ? 'Enter Mobile Number / UPI ID' : 'Enter Telegram User ID or Email';" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;margin-bottom:8px;font-weight:700;padding:10px;border-radius:10px;width:100%;">
           <option value="UPI">Mobile Number (UPI Linked) / UPI ID</option>
-          <option value="REDEEM">Google Play Redeem Code (Email)</option>
+          <option value="REDEEM">Google Play Redeem Code (Telegram User ID or Email)</option>
         </select>
         <input type="text" id="payout-id" placeholder="Enter Mobile Number / UPI ID" style="background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;font-weight:800;margin-bottom:0;padding:11px;border-radius:10px;width:100%;" />
       </div>
+
       <button onclick="requestWithdraw()" style="width:100%;padding:14px;border:none;background:linear-gradient(90deg,#0284c7,#10b981);color:#ffffff;box-shadow:0 6px 16px rgba(2,132,199,0.35);border-radius:24px;font-size:15px;font-weight:900;cursor:pointer;">Confirm & Withdraw ₹<span id="w-btn-amt">10</span></button>
     </div>
 
@@ -421,15 +431,15 @@
             if (refUser) {
               fetch(`${DB_URL}/users/${state.referredBy}.json`, {
                 method: 'PATCH',
-                body: JSON.stringify({ referrals: (refUser.referrals || 0) + 1, gems: (refUser.gems || 0) + 250 })
+                body: JSON.stringify({ referrals: (refUser.referrals || 0) + 1, gems: (refUser.gems || 0) + 1000  })
               });
             }
           }).catch(() => {});
         }
 
-        if (currentPlayingLevel % 50 === 0) {
-          openFomo('🏆 50-Level Milestone!', 'Watch <b>2 Ads</b> within 10s to claim <b>+300 Bonus Gems</b>!', 'Claim +300 💎', 2, () => { state.gems += 300; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
-        } else if (currentPlayingLevel % 5 === 0) {
+             if (currentPlayingLevel === 5 && !state.lvl5CashClaimed) {
+       openFomo('🎁 Level 5 Mega Reward!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>₹5.00 Cash Bonus</b>!', 'Claim ₹5.00 Cash', 1, () => { state.wallet += 5.00; state.lvl5CashClaimed = true; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(1, () => switchTab('map')), false);
+     } else if (currentPlayingLevel % 50 === 0) {
           openFomo('🎉 Jackpot Level Bonus!', 'Watch <b>2 Ads</b> within 10s to claim <b>+25 Bonus Gems</b>!', 'Claim +25 💎', 2, () => { state.gems += 25; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
         } else {
           const forcedAd = state.noAdsActive ? 0 : 1;
@@ -478,24 +488,42 @@
       const botLink = 'https://t.me_' + uid;
       if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(botLink)}&text=${encodeURIComponent('Play Color Paisa & Earn Real Cash!')}`);
     }
+        function inviteFriend() {
+      const botLink = 'https://t.me' + '?start=ref_' + uid;
+      if (tg) tg.openTelegramLink('https://t.me' + '?url=' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent('Play Color Paisa & Earn Real Cash!'));
+    }
     function requestWithdraw() {
-      const minAmt = state.firstWithdrawDone ? 30 : 10, id = document.getElementById('payout-id').value.trim();
+      const minLimit = state.firstWithdrawDone ? 30 : 10;
+      const reqRefs = 2;
+      const amt = Number(document.getElementById('payout-amount').value);
+      const id = document.getElementById('payout-id').value.trim();
       const method = document.getElementById('payout-method').value;
-      if (!state.firstWithdrawDone && state.referrals < 3) return alert('Invite at least 3 active friends (Level 10+) to unlock your first ₹10 withdrawal!');
-      if (state.wallet < minAmt) return alert(`Minimum withdrawal is ₹${minAmt}.00!`);
-      if (!id) return alert('Please enter your UPI ID or Email!');
+
+      if (state.referrals < reqRefs) return alert(`Invite at least 2 active friends (Level 10+) once to unlock lifetime withdrawals! (Current: ${state.referrals}/2)`);
+      if (!amt || isNaN(amt) || amt < minLimit) return alert(`Minimum withdrawal is ₹${minLimit}.00!`);
+      if (amt > state.wallet) return alert(`Insufficient Wallet Balance! You only have ₹${Number(state.wallet).toFixed(2)}.`);
+      if (!id) return alert('Please enter your UPI ID / Telegram User ID or Email!');
 
       const user = tg?.initDataUnsafe?.user;
       if (!user?.id) return alert('⚠️ Please open this game inside Telegram (@ColorPaisaBot) to withdraw!');
+
       fetch('/api/bot', {
-                method: 'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'withdraw', userId: uid, name: user?.first_name || 'Player', amount: minAmt, method: method, payoutId: id })
+        body: JSON.stringify({ type: 'withdraw', userId: uid, name: user?.first_name || 'Player', amount: amt, method: method, payoutId: id })
       });
 
-      state.wallet -= minAmt; state.firstWithdrawDone = true; saveState();
-      alert(`✅ Withdrawal Request of ₹${minAmt}.00 Submitted! Unlock your ₹2 Loyalty Cashback.`);
+      state.wallet = Number((state.wallet - amt).toFixed(2));
+      state.firstWithdrawDone = true;
+      saveState();
+      document.getElementById('succ-amt-1').innerText = '₹' + amt;
+      document.getElementById('succ-amt-2').innerText = '₹' + amt;
+      document.getElementById('vtion-success').style.display = 'flex';
     }
+    function claimPostPayoutLoyalty() {
+      showMonetagAd(2, () => { state.gems += 500; state.loyaltyClaimed = true; saveState(); alert('🎁 +500 Loyalty Gems Added!'); });
+    }
+      
     function claimPostPayoutLoyalty() {
       showMonetagAd(2, () => { state.wallet += 2.00; state.loyaltyClaimed = true; saveState(); alert('🎁 ₹2.00 Post-Payout Loyalty Added!'); });
     }
