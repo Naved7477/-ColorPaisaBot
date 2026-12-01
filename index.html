@@ -141,11 +141,17 @@
       </div>
     </div>
     <div id="screen-wallet" class="screen">
-     <div class="card">
-   <h3>💎 Convert Gems to Real Cash</h3>
-   <p>Rate: <b>1,000 Gems = ₹1.00</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.</p>
-   <button class="btn-green" onclick="convertGems()">Watch 1 Ad & Convert (<span id="conv-preview">₹0.00</span>)</button>
-     </div>
+         <div class="card">
+      <h3>💎 Convert Gems to Real Cash</h3>
+      <p>Rate: <b>1,000 Gems = ₹1.00</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.</p>
+      <button class="btn-gold" style="background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;box-shadow:0 4px 0 #14532d;" onclick="convertGems()">Watch 1 Ad & Convert (<span id="conv-preview">₹0.00</span>)</button>
+    </div>
+
+    <div class="card">
+      <h3>👥 Refer & Earn (+1,000 Gems)</h3>
+      <p>Invite friends! When a friend joins & reaches <b>Level 10</b>, you get <b>+1,000 Gems (₹1.00)</b> & unlock lifetime withdrawals. Active Referrals: <b id="ui-refs" style="color:var(--gold)">0</b></p>
+      <button class="btn-gold" onclick="inviteFriend()">📤 Share Invite Link on Telegram</button>
+    </div>
 
     <div style="background:#ffffff;color:#0f172a;border:2px solid #fbbf24;border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,0.5);margin-bottom:14px;">
       <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
@@ -169,28 +175,7 @@
 
       <button onclick="requestWithdraw()" style="width:100%;padding:14px;border:none;background:linear-gradient(90deg,#0284c7,#10b981);color:#ffffff;box-shadow:0 6px 16px rgba(2,132,199,0.35);border-radius:24px;font-size:15px;font-weight:900;cursor:pointer;">Confirm & Withdraw ₹<span id="w-btn-amt">10</span></button>
     </div>
-
-    <div id="vtion-success" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,#090514 0%,#1f1147 55%,#e2e8f0 100%);z-index:999;align-items:center;justify-content:center;padding:24px;">
-      <div style="width:100%;max-width:350px;text-align:center;">
-        <div style="font-weight:900;font-size:18px;letter-spacing:2px;color:#fbbf24;margin-bottom:20px;">COLOR PAISA</div>
-        <h1 style="color:#fff;font-size:26px;font-weight:900;line-height:1.25;margin-bottom:10px;">Great!<br>Your Redemption Successful</h1>
-        <p style="color:#e9d5ff;font-size:13px;line-height:1.5;margin-bottom:22px;">Your <b id="succ-amt-1" style="color:#fbbf24;">₹10</b> Reward has been processed. You'll receive a confirmation shortly</p>
-        <div style="background:#fff;color:#0f172a;border-radius:22px;padding:22px 18px;box-shadow:0 14px 35px rgba(0,0,0,0.3);margin-bottom:24px;">
-          <div style="font-size:34px;font-weight:900;margin-bottom:2px;" id="succ-amt-2">₹10</div>
-          <div style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:12px;">Amount Redeemed</div>
-          <div style="background:linear-gradient(90deg,#1f1147,#0284c7,#10b981);color:#fff;font-weight:800;font-size:13px;padding:7px;border-radius:8px;margin-bottom:12px;">1,000 Gems = ₹1</div>
-          <div style="background:#f1f5f9;padding:12px;border-radius:12px;font-size:13px;"><b>Stay with Color Paisa</b><br><span style="color:#475569;font-size:12px;">for your next reward!</span></div>
-        </div>
-        <button onclick="document.getElementById('vtion-success').style.display='none';switchTab('map');" style="width:100%;padding:14px;border-radius:26px;border:2px solid #0284c7;background:#fff;color:#0f172a;font-weight:900;font-size:15px;cursor:pointer;">Back to Dashboard</button>
-      </div>
-    </div>
-      
-      <div class="card">
-        <h3>💎 Convert Gems to Real Cash</h3>
-        <p>Rate: <b>1,000 Gems = ₹1.00</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.</p>
-        <button class="btn-primary" onclick="convertGems()">Watch 1 Ad & Convert (<span id="conv-preview">₹0.00</span>)</button>
-      </div>
-      <div class="card" id="loyalty-card" style="display:none; border-color:var(--gold);">
+        <div class="card" id="loyalty-card" style="display:none; border-color:var(--gold);">
         <h3>🎁 Post-Payout Loyalty Bonus!</h3>
         <p>Congrats on your withdrawal! Watch 2 ads to claim your <b>+500 Gems</b>00 Loyalty Cashback</b>.</p>
         <button class="btn-gold" onclick="claimPostPayoutLoyalty()">Watch 2 Ads & Claim ₹2.00</button>
@@ -439,6 +424,8 @@
 
              if (currentPlayingLevel === 5 && !state.lvl5CashClaimed) {
        openFomo('🎁 Level 5 Mega Reward!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>₹5.00 Cash Bonus</b>!', 'Claim ₹5.00 Cash', 1, () => { state.wallet += 5.00; state.lvl5CashClaimed = true; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(1, () => switchTab('map')), false);
+             } else if (currentPlayingLevel % 50 === 0) {
+       openFomo('🏆 50-Level Milestone!', 'Watch <b>2 Ads</b> within 10s to claim <b>+300 Bonus Gems</b>!', 'Claim +300 💎', 2, () => { state.gems += 300; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
      } else if (currentPlayingLevel % 50 === 0) {
           openFomo('🎉 Jackpot Level Bonus!', 'Watch <b>2 Ads</b> within 10s to claim <b>+25 Bonus Gems</b>!', 'Claim +25 💎', 2, () => { state.gems += 25; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
         } else {
@@ -484,14 +471,11 @@
       if (state.gems <= 0) return alert('Play levels to earn Gems first!');
       showMonetagAd(1, () => { const inr = (state.gems / 1000) * 1.10; state.wallet += inr; state.gems = 0; saveState(); });
     }
-    function inviteFriend() {
-      const botLink = 'https://t.me_' + uid;
-      if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(botLink)}&text=${encodeURIComponent('Play Color Paisa & Earn Real Cash!')}`);
-    }
+    
         function inviteFriend() {
-      const botLink = 'https://t.me' + '?start=ref_' + uid;
-      if (tg) tg.openTelegramLink('https://t.me' + '?url=' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent('Play Color Paisa & Earn Real Cash!'));
-    }
+      const botLink = 'https://t.me' + 'ColorPaisaBot?start=ref_' + uid;
+      if (tg) tg.openTelegramLink('https://t.me' + 'share/url?url=' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent('Play Color Paisa & Earn Real Cash!'));
+        }
     function requestWithdraw() {
       const minLimit = state.firstWithdrawDone ? 30 : 10;
       const reqRefs = 2;
