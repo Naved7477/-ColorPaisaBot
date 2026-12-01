@@ -11,9 +11,9 @@
     * { box-sizing:border-box; margin:0; padding:0; font-family:sans-serif; -webkit-tap-highlight-color:transparent; }
     body { background:radial-gradient(circle at top,#240e4a,var(--bg)); color:#fff; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
     .header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:rgba(18,8,38,.95); border-bottom:1px solid var(--bdr); z-index:15; }
-    .brand { font-weight:900; font-size:16px; color:var(--gold); }
-    .balances { display:flex; gap:8px; }
-    .pill { background:var(--card); border:1px solid var(--bdr); padding:5px 10px; border-radius:20px; font-size:13px; font-weight:800; }
+     .brand { font-weight:900; font-size:12.5px; color:var(--gold); white-space:nowrap; }
+    .balances { display:flex; gap:5px; align-items:center; flex-shrink:0; }
+    .pill { background:var(--card); border:1px solid var(--bdr); padding:5px 8px; border-radius:20px; font-size:11px; font-weight:800; display:flex; align-items:center; gap:4px; white-space:nowrap; }
     .pill.wallet { background:linear-gradient(180deg,#291d06,#171003); border:1.5px solid var(--gold); color:var(--gold); box-shadow:0 0 12px rgba(251,191,36,.3); padding:5px 12px; }
     .pill.gems { border-color:#38bdf8; color:#7dd3fc; }
         .bg-leaf { position:fixed; pointer-events:none; z-index:1; opacity:0.88; filter:drop-shadow(0 12px 18px rgba(0,0,0,0.65)); }
@@ -141,11 +141,11 @@
       </div>
     </div>
     <div id="screen-wallet" class="screen">
-              <div class="card">
-      <h3>👥 Refer & Earn (+1,000 Gems)</h3>
-      <p>Invite friends! When a friend joins & reaches <b>Level 10</b>, you get <b>+1,000 Gems (₹1.00)</b> & unlock lifetime withdrawals. Active Referrals: <b id="ui-refs" style="color:var(--gold)">0</b></p>
-      <button class="btn-gold" onclick="inviteFriend()">📤 Share Invite Link on Telegram</button>
-    </div>
+     <div class="card">
+   <h3>💎 Convert Gems to Real Cash</h3>
+   <p>Rate: <b>1,000 Gems = ₹1.00</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.</p>
+   <button class="btn-green" onclick="convertGems()">Watch 1 Ad & Convert (<span id="conv-preview">₹0.00</span>)</button>
+     </div>
 
     <div style="background:#ffffff;color:#0f172a;border:2px solid #fbbf24;border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,0.5);margin-bottom:14px;">
       <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
