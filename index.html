@@ -316,7 +316,8 @@
       if (lvl !== state.unlockedLevel) return;
       currentPlayingLevel = lvl; selectedBottle = null; moveHistory = []; isAnimating = false;
       document.getElementById('ui-cur-lvl').innerText = lvl;
-      const numColors = Math.min(8, 3 + Math.floor((lvl - 1) / 4));
+          const numColors = lvl <= 3 ? 3 : (lvl <= 8 ? 4 : (lvl <= 15 ? 5 : (lvl <= 24 ? 6 : (lvl <= 35 ? 7 : 8))));
+    const emptyTubes = lvl >= 50 ? 1 : 2;
       let pool = [];
       for (let c = 0; c < numColors; c++) for (let k = 0; k < 4; k++) pool.push(COLORS[c]);
       do {
@@ -326,8 +327,8 @@
         }
         bottles = [];
         for (let b = 0; b < numColors; b++) bottles.push(pool.slice(b * 4, (b + 1) * 4));
-      } while (bottles.some(b => isBottleCompleted(b)));
-      bottles.push([], []);
+          for (let e = 0; e < emptyTubes; e++) bottles.push([]);
+        bottles.push([], []);
       switchTab('game'); renderBottles();
     }
 
@@ -507,11 +508,6 @@
     function claimPostPayoutLoyalty() {
       showMonetagAd(2, () => { state.gems += 500; state.loyaltyClaimed = true; saveState(); alert('🎁 +500 Loyalty Gems Added!'); });
     }
-      
-    function claimPostPayoutLoyalty() {
-      showMonetagAd(2, () => { state.wallet += 2.00; state.loyaltyClaimed = true; saveState(); alert('🎁 ₹2.00 Post-Payout Loyalty Added!'); });
-    }
-
     function updateUI() {
       document.getElementById('ui-gems').innerText = state.gems;
       document.getElementById('ui-wallet').innerText = '₹' + Number(state.wallet || 0).toFixed(2);
@@ -531,9 +527,9 @@
     updateUI();
     if (!state.welcomeClaimed) {
       setTimeout(() => {
-        openFomo('🎁 Welcome Bonus!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>₹5.00 Welcome Bonus</b>!', 'Watch Ad & Claim ₹5', 1, () => {
-          state.wallet += 5.00; state.welcomeClaimed = true; saveState(); alert('🎉 ₹5.00 Welcome Bonus Added!');
-        });
+              openFomo('🎁 Welcome Bonus!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>+500 Welcome Gems</b>!', 'Watch Ad & Claim +500 💎', 1, () => {
+        state.gems += 500; state.welcomeClaimed = true; saveState(); alert('🎉 +500 Welcome Gems Added!');
+              });
       }, 600);
     }
   </script>
