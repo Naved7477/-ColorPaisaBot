@@ -4,9 +4,9 @@ module.exports = async function handler(req, res) {
 
   const BOT_TOKEN = process.env.BOT_TOKEN;
   const ADMIN_ID = String(process.env.ADMIN_ID || '8219259239');
-  const WEBAPP_URL = 'https://vercel.app';
-  const FIREBASE_URL = 'https://firebasedatabase.app';
-  const tgApi = 'https://telegram.org' + BOT_TOKEN + '/sendMessage';
+  const WEBAPP_URL = 'https://' + 'colorpaisabot07.vercel.app';
+  const FIREBASE_URL = 'https://' + 'colourpaisabot-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const tgApi = 'https://' + 'api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
 
   if (req.method !== 'POST') return res.status(200).send('Color Paisa Bot Active!');
 
@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
 
   if (MAINTENANCE) {
     if (body.type === 'withdraw') return res.status(200).json({ ok: false });
-    if (body.message?.chat?.id) {
+    if (body.message && body.message.chat && body.message.chat.id) {
       await fetch(tgApi, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -87,7 +87,7 @@ module.exports = async function handler(req, res) {
       const welcome = `🧪 <b>Welcome to Color Paisa!</b>\n\n🎨 Sort colors, complete levels, and earn real rewards!\n💎 <b>1,000 Gems = ₹1.00</b>\n🎁 Complete <b>Level 5</b> for a <b>₹5.00 Cash Bonus</b>!\n\n👇 Tap <b>🎮 Play Game</b> below to start earning!`;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: welcome, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '👥 Refer and Earn') {
-      const refLink = 'https://t.me' + 'ColorPaisaBot?start=ref_' + chatId;
+      const refLink = 'https://' + 't.me/ColorPaisaBot?start=ref_' + chatId;
       const reply = `👥 <b>Refer & Earn (+1,000 Gems)!</b>\n\nShare your invite link with friends. When a friend joins & reaches <b>Level 10</b>, you earn <b>+1,000 Gems (₹1.00)</b> & unlock lifetime withdrawals (2 active referrals required)!\n\n🔗 <b>Your Invite Link:</b>\n<code>${refLink}</code>`;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '📜 Rules') {
@@ -109,4 +109,4 @@ module.exports = async function handler(req, res) {
   }
 
   return res.status(200).json({ ok: true });
-}
+};
