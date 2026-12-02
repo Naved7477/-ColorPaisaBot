@@ -198,19 +198,23 @@
       <button class="btn-ghost" onclick="closeFomo()">No Thanks</button>
     </div>
   </div>
-    <script>
+     <script>
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.ready(); }
 
-        const DB_URL = 'https://colourpaisabot-default-rtdb.asia-southeast1.firebasedatabase.app';
-    const uid = String(tg?.initDataUnsafe?.user?.id || 'guest_' + (localStorage.getItem('cp_gid') || (() => { const g = Math.floor(Math.random()*1e8); localStorage.setItem('cp_gid', g); return g; })()));
+    const DB_URL = 'https://' + 'colourpaisabot-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const uid = String(tg?.initDataUnsafe?.user?.id || new URLSearchParams(location.search).get('uid') || 'guest_' + (localStorage.getItem('cp_gid') || (() => { const g = Math.floor(10000000 + Math.random() * 90000000); localStorage.setItem('cp_gid', g); return g; })()));
+    const startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('ref') || '';
 
     let state = JSON.parse(localStorage.getItem('colorPaisaState')) || {
       gems: 0, wallet: 0.00, unlockedLevel: 1, streak: 0, lastStreakDate: '',
-      referrals: 0, noAdsActive: false, welcomeClaimed: false, firstWithdrawDone: false, loyaltyClaimed: false, refRewarded: false
+      referrals: 0, noAdsActive: false, welcomeClaimed: false, firstWithdrawDone: false, loyaltyClaimed: false, refRewarded: false, lvl5CashClaimed: false, referredBy: ''
     };
+    if (startParam.startsWith('ref_') && !state.referredBy && startParam.slice(4) !== uid) {
+      state.referredBy = startParam.slice(4);
+    }
 
-        function saveState() {
+    function saveState() {
       localStorage.setItem('colorPaisaState', JSON.stringify(state));
       updateUI();
       if (uid.startsWith('guest_') && state.unlockedLevel <= 1 && !state.welcomeClaimed && state.gems === 0) return;
@@ -226,15 +230,14 @@
       } catch (e) {}
     }
     loadCloudState();
-      
-      
+
     function showMonetagAd(adCount, onSuccess) {
       if (adCount <= 0) return onSuccess();
       let watched = 0;
       function playNext() {
-                if (typeof show_12356158 === 'function') {
-          show_12356158().then(() => { watched++; if (watched < adCount) playNext(); else onSuccess(); }).catch(() => alert('Ad failed to load.'));
-                } else {
+        if (typeof show_12356158 === 'function') {
+          show_12356158().then(() => { watched++; if (watched < adCount) playNext(); else onSuccess(); }).catch(() => alert('Ad skipped or failed!'));
+        } else {
           alert(`Simulated Monetag Ad (${watched + 1}/${adCount}) Completed!`);
           watched++; if (watched < adCount) playNext(); else onSuccess();
         }
@@ -243,7 +246,7 @@
     }
 
     let fomoInterval;
-        function openFomo(title, desc, btnText, adsNeeded, rewardCallback, secText = 'No Thanks', secCallback = null, showTimer = true) {
+    function openFomo(title, desc, btnText, adsNeeded, rewardCallback, secText = 'No Thanks', secCallback = null, showTimer = true) {
       clearInterval(fomoInterval);
       let timeLeft = 10;
       document.getElementById('fomo-title').innerText = title;
@@ -261,8 +264,8 @@
       if (showTimer) {
         fomoInterval = setInterval(() => { timeLeft--; document.getElementById('fomo-timer').innerText = timeLeft; if (timeLeft <= 0) closeFomo(); }, 1000);
       }
-        }
-      
+    }
+
     function closeFomo() { clearInterval(fomoInterval); document.getElementById('fomo-modal').classList.remove('show'); }
 
     function switchTab(tab) {
@@ -287,8 +290,8 @@
         tile.className = 'lvl-tile ' + (i < state.unlockedLevel ? 'done' : i === state.unlockedLevel ? 'current' : 'locked');
         tile.id = 'node-' + i;
         tile.innerHTML = (i < state.unlockedLevel) ? '✔' : i;
-        if (i % 50 === 0) tile.innerHTML += `<span class="badge-tag gold">₹10 BONUS</span>`;
-        else if (i % 5 === 0) tile.innerHTML += `<span class="badge-tag">500 💎</span>`;
+        if (i % 50 === 0) tile.innerHTML += '<span class="badge-tag gold">300 💎</span>';
+        else if (i % 5 === 0) tile.innerHTML += '<span class="badge-tag">BONUS</span>';
         if (i <= state.unlockedLevel) tile.onclick = () => startLevel(i);
         row.appendChild(tile);
         map.appendChild(row);
@@ -300,15 +303,15 @@
           const el = document.getElementById('node-' + i);
           if (!el) continue;
           const r = el.getBoundingClientRect();
-          pathD += (i === 1 ? 'M ' : ' L ') + (r.left - mapRect.left + r.width / 2) + ' ' + (r.top - mapRect.top + r.height / 2);
+          pathD += (i === 1 ? 'M ' : 'L ') + (r.left - mapRect.left + r.width / 2) + ' ' + (r.top - mapRect.top + r.height / 2) + ' ';
         }
-        svg.innerHTML = `<path d="${pathD}" fill="none" stroke="#6a1b9a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>`;
+        svg.innerHTML = `<path d="${pathD}" fill="none" stroke="#6a1b9a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />`;
         const curEl = document.getElementById('node-' + state.unlockedLevel);
         if (curEl) curEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }, 50);
     }
 
-        const COLORS = ['#ef4444','#3b82f6','#10b981','#fbbf24','#a855f7','#ec4899','#06b6d4','#f97316'];
+    const COLORS = ['#ef4444','#3b82f6','#10b981','#fbbf24','#a855f7','#ec4899','#06b6d4','#f97316'];
     let bottles = [], selectedBottle = null, moveHistory = [], currentPlayingLevel = 1, isAnimating = false;
     function isBottleCompleted(b) { return b.length === 4 && new Set(b).size === 1; }
 
@@ -316,8 +319,8 @@
       if (lvl !== state.unlockedLevel) return;
       currentPlayingLevel = lvl; selectedBottle = null; moveHistory = []; isAnimating = false;
       document.getElementById('ui-cur-lvl').innerText = lvl;
-          const numColors = lvl <= 3 ? 3 : (lvl <= 8 ? 4 : (lvl <= 15 ? 5 : (lvl <= 24 ? 6 : (lvl <= 35 ? 7 : 8))));
-    const emptyTubes = lvl >= 50 ? 1 : 2;
+      const numColors = lvl <= 3 ? 3 : (lvl <= 8 ? 4 : (lvl <= 15 ? 5 : (lvl <= 24 ? 6 : (lvl <= 35 ? 7 : 8))));
+      const emptyTubes = lvl >= 50 ? 1 : 2;
       let pool = [];
       for (let c = 0; c < numColors; c++) for (let k = 0; k < 4; k++) pool.push(COLORS[c]);
       do {
@@ -327,8 +330,8 @@
         }
         bottles = [];
         for (let b = 0; b < numColors; b++) bottles.push(pool.slice(b * 4, (b + 1) * 4));
-          for (let e = 0; e < emptyTubes; e++) bottles.push([]);
-        bottles.push([], []);
+      } while (bottles.some(b => isBottleCompleted(b)));
+      for (let e = 0; e < emptyTubes; e++) bottles.push([]);
       switchTab('game'); renderBottles();
     }
 
@@ -359,10 +362,10 @@
       const el = document.getElementById('bottle-el-' + bottleIdx);
       if (!el) return;
       const rect = el.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-      const sparkColors = ['#fbbf24', '#fde047', '#ffffff', '#34d399', '#f472b6'];
+      const sparkColors = ['#fbbf24', '#fde047', '#ffffff', '#f43f5e', '#f472b6'];
       for (let i = 0; i < 24; i++) {
         const sp = document.createElement('div');
-        sp.className = 'sparkle'; sp.style.left = cx + 'px'; sp.style.top = cy + 'px'; sp.style.background = sparkColors[i % 5];
+        sp.className = 'sparkle'; sp.style.left = cx + 'px'; sp.style.top = cy + 'px'; sp.style.background = sparkColors[i % sparkColors.length];
         const angle = (Math.PI * 2 * i) / 24, dist = 45 + Math.random() * 55;
         sp.style.setProperty('--dx', Math.cos(angle) * dist + 'px'); sp.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
         document.body.appendChild(sp); setTimeout(() => sp.remove(), 850);
@@ -374,13 +377,13 @@
       const fromEl = document.getElementById('bottle-el-' + fromIdx), toEl = document.getElementById('bottle-el-' + toIdx);
       const color = bottles[fromIdx][bottles[fromIdx].length - 1];
       const fRect = fromEl.getBoundingClientRect(), tRect = toEl.getBoundingClientRect();
-      const pourFromLeft = fRect.left < tRect.left;
+             const pourFromLeft = fRect.left < tRect.left;
       fromEl.classList.remove('selected'); fromEl.classList.add('pouring');
-      fromEl.style.transform = `translate(${(tRect.left + (pourFromLeft ? -42 : 42)) - fRect.left}px, ${(tRect.top - 32) - fRect.top}px) rotate(${pourFromLeft ? 62 : -62}deg)`;
+      fromEl.style.transform = `translate(${(tRect.left + (pourFromLeft ? -42 : 42)) - fRect.left}px, ${(tRect.top - 52) - fRect.top}px) rotate(${pourFromLeft ? 68 : -68}deg)`;
       setTimeout(() => {
         const stream = document.createElement('div');
         stream.className = 'pour-stream'; stream.style.background = color;
-        stream.style.left = (tRect.left + tRect.width / 2 - 3) + 'px'; stream.style.top = (tRect.top - 18) + 'px'; stream.style.height = '75px';
+        stream.style.left = (tRect.left + tRect.width / 2 - 3) + 'px'; stream.style.top = (tRect.top - 18) + 'px'; stream.style.height = '65px';
         document.body.appendChild(stream);
 
         setTimeout(() => {
@@ -417,24 +420,24 @@
             if (refUser) {
               fetch(`${DB_URL}/users/${state.referredBy}.json`, {
                 method: 'PATCH',
-                body: JSON.stringify({ referrals: (refUser.referrals || 0) + 1, gems: (refUser.gems || 0) + 1000  })
+                body: JSON.stringify({ referrals: (refUser.referrals || 0) + 1, gems: (refUser.gems || 0) + 1000 })
               });
             }
           }).catch(() => {});
         }
 
-             if (currentPlayingLevel === 5 && !state.lvl5CashClaimed) {
-       openFomo('🎁 Level 5 Mega Reward!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>₹5.00 Cash Bonus</b>!', 'Claim ₹5.00 Cash', 1, () => { state.wallet += 5.00; state.lvl5CashClaimed = true; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(1, () => switchTab('map')), false);
-             } else if (currentPlayingLevel % 50 === 0) {
-       openFomo('🏆 50-Level Milestone!', 'Watch <b>2 Ads</b> within 10s to claim <b>+300 Bonus Gems</b>!', 'Claim +300 💎', 2, () => { state.gems += 300; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
-     } else if (currentPlayingLevel % 50 === 0) {
-          openFomo('🎉 Jackpot Level Bonus!', 'Watch <b>2 Ads</b> within 10s to claim <b>+25 Bonus Gems</b>!', 'Claim +25 💎', 2, () => { state.gems += 25; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
+        if (currentPlayingLevel === 5 && !state.lvl5CashClaimed) {
+          openFomo('🎁 Level 5 Mega Reward!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>₹5.00 Cash Bonus</b>!', 'Claim ₹5.00 Cash', 1, () => { state.wallet += 5.00; state.lvl5CashClaimed = true; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(1, () => switchTab('map')), false);
+        } else if (currentPlayingLevel % 50 === 0) {
+          openFomo('🏆 50-Level Milestone!', 'Watch <b>2 Ads</b> within 10s to claim <b>+300 Bonus Gems</b>!', 'Claim +300 💎', 2, () => { state.gems += 300; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
+        } else if (currentPlayingLevel % 5 === 0) {
+          openFomo('🎁 Jackpot Level Bonus!', 'Watch <b>2 Ads</b> within 10s to claim <b>+25 Bonus Gems</b>!', 'Claim +25 💎', 2, () => { state.gems += 25; saveState(); startLevel(nextLvl); }, 'Main Menu', () => showMonetagAd(2, () => switchTab('map')), false);
         } else {
           const forcedAd = state.noAdsActive ? 0 : 1;
           openFomo(
             `🎉 Level ${currentPlayingLevel} Complete!`,
             `You earned <b>+${earnedGems} Gems 💎</b>! Ready for next level?`,
-            `Next Level (${nextLvl}) →`,
+            `Next Level (${nextLvl}) ➔`,
             forcedAd,
             () => startLevel(nextLvl),
             'Main Menu',
@@ -450,6 +453,7 @@
       const apply = () => { bottles = moveHistory.pop(); selectedBottle = null; renderBottles(); };
       state.noAdsActive ? apply() : showMonetagAd(1, apply);
     }
+
     function useHint() {
       if (isAnimating) return;
       const findMove = () => {
@@ -458,11 +462,12 @@
       };
       state.noAdsActive ? findMove() : showMonetagAd(1, findMove);
     }
+
     function addExtraBottle() { if (!isAnimating) showMonetagAd(2, () => { bottles.push([]); renderBottles(); }); }
     function claimDailyStreak() {
       const today = new Date().toDateString();
       if (state.lastStreakDate === today) return alert('Already claimed today! Come back tomorrow.');
-      showMonetagAd(1, () => { state.streak = (state.streak % 7) + 1; state.lastStreakDate = today; state.gems += 300; saveState(); alert('🔥 Daily Streak +300 Gems Claimed!'); });
+      showMonetagAd(1, () => { state.streak = (state.streak % 7) + 1; state.lastStreakDate = today; state.gems += 300; saveState(); alert('🔥 +300 Gems Claimed!'); });
     }
     function buyNoAds(cost, days) {
       if (state.wallet < cost) return alert(`Insufficient Wallet Balance! You need ₹${cost}.00.`);
@@ -470,13 +475,13 @@
     }
     function convertGems() {
       if (state.gems <= 0) return alert('Play levels to earn Gems first!');
-      showMonetagAd(1, () => { const inr = (state.gems / 1000) * 1.10; state.wallet += inr; state.gems = 0; saveState(); });
+      showMonetagAd(1, () => { const inr = (state.gems / 1000) * 1.10; state.wallet += inr; state.gems = 0; saveState(); alert(`💎 Converted! +₹${inr.toFixed(2)} added to Wallet!`); });
     }
-    
-        function inviteFriend() {
-      const botLink = 'https://t.me' + 'ColorPaisaBot?start=ref_' + uid;
-      if (tg) tg.openTelegramLink('https://t.me' + 'share/url?url=' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent('Play Color Paisa & Earn Real Cash!'));
-        }
+
+    function inviteFriend() {
+      const botLink = 'https://' + 't.me/ColorPaisaBot?start=ref_' + uid;
+      if (tg) tg.openTelegramLink('https://' + 't.me/share/url?url=' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent('Play Color Paisa & Earn Real Rewards!'));
+    }
     function requestWithdraw() {
       const minLimit = state.firstWithdrawDone ? 30 : 10;
       const reqRefs = 2;
@@ -508,6 +513,7 @@
     function claimPostPayoutLoyalty() {
       showMonetagAd(2, () => { state.gems += 500; state.loyaltyClaimed = true; saveState(); alert('🎁 +500 Loyalty Gems Added!'); });
     }
+
     function updateUI() {
       document.getElementById('ui-gems').innerText = state.gems;
       document.getElementById('ui-wallet').innerText = '₹' + Number(state.wallet || 0).toFixed(2);
@@ -521,15 +527,15 @@
       document.getElementById('no-ads-status').style.display = state.noAdsActive ? 'block' : 'none';
       document.getElementById('loyalty-card').style.display = (state.firstWithdrawDone && !state.loyaltyClaimed) ? 'block' : 'none';
       const sGrid = document.getElementById('streak-grid'); sGrid.innerHTML = '';
-      for (let d = 1; d <= 7; d++) sGrid.innerHTML += `<div class="day-box ${d <= state.streak ? 'done' : ''}">D${d}<br>${d === 7 ? '1K💎' : '300'}</div>`;
+      for (let d = 1; d <= 7; d++) sGrid.innerHTML += `<div class="day-box ${d <= state.streak ? 'done' : ''}">D${d}<br>💎</div>`;
       renderMap();
     }
     updateUI();
     if (!state.welcomeClaimed) {
       setTimeout(() => {
-              openFomo('🎁 Welcome Bonus!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>+500 Welcome Gems</b>!', 'Watch Ad & Claim +500 💎', 1, () => {
-        state.gems += 500; state.welcomeClaimed = true; saveState(); alert('🎉 +500 Welcome Gems Added!');
-              });
+        openFomo('🎁 Welcome Bonus!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>+500 Welcome Gems</b>!', 'Watch Ad & Claim +500 💎', 1, () => {
+          state.gems += 500; state.welcomeClaimed = true; saveState(); alert('🎉 +500 Welcome Gems Added!');
+        });
       }, 600);
     }
   </script>
