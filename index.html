@@ -542,44 +542,44 @@
     function curSym() { return isIN() ? '₹' : '$'; }
     function gemRate() { return isIN() ? 1.10 : 0.10; }
 
-    function updateUI() {
-      const sym = curSym();
-      const minW = isIN() ? (state.firstWithdrawDone ? '30' : '10') : (state.firstWithdrawDone ? '10' : '5');
-      document.getElementById('ui-gems').innerText = state.gems;
-      document.getElementById('ui-wallet').innerText = sym + Number(state.wallet || 0).toFixed(2);
-      document.getElementById('ui-streak').innerText = state.streak;
-      document.getElementById('ui-refs').innerText = state.referrals;
-      document.getElementById('btn-play-lvl').innerText = state.unlockedLevel;
-      document.getElementById('min-wd').innerText = sym + minW;
-      if (document.getElementById('wd-cur')) document.getElementById('wd-cur').innerText = sym;
-      if (document.getElementById('top-wd-amt') && !document.getElementById('payout-amount').value) document.getElementById('top-wd-amt').innerText = minW;
-      document.getElementById('conv-preview').innerText = sym + ((state.gems / 1000) * gemRate()).toFixed(2);
-      if (document.getElementById('rate-label')) document.getElementById('rate-label').innerHTML = `Rate: <b>1,000 Gems = ${sym}${gemRate().toFixed(2)}</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.`;
-      if (document.getElementById('ref-desc')) document.getElementById('ref-desc').innerHTML = `Invite friends! When a friend joins &amp; reaches <b>Level 10</b>, you get <b>+1,000 Gems (${sym}${gemRate().toFixed(2)})</b> &amp; unlock lifetime withdrawals!`;
-
-      const pm = document.getElementById('payout-method');
-      if (pm && pm.dataset.region !== (isIN() ? 'IN' : 'GLOBAL')) {
-        pm.dataset.region = isIN() ? 'IN' : 'GLOBAL';
-        pm.innerHTML = isIN()
-          ? '<option value="REDEEM">Google Play Redeem Code (₹10 / ₹30)</option><option value="UPI">Mobile Number (UPI Linked) / UPI ID</option>'
-          : '<option value="TRUST_USDT">Trust Wallet — USDT (TRC20)</option><option value="TRUST_TRX">Trust Wallet — Tron (TRX)</option><option value="TRUST_TON">Trust Wallet — TON</option>';
-        updatePayoutPlaceholder();
+        function updateUI() {
+      try {
+        var sym = curSym();
+        var minW = isIN() ? (state.firstWithdrawDone ? '30' : '10') : (state.firstWithdrawDone ? '10' : '5');
+        document.getElementById('ui-gems').innerText = state.gems;
+        document.getElementById('ui-wallet').innerText = sym + Number(state.wallet || 0).toFixed(2);
+        document.getElementById('ui-streak').innerText = state.streak;
+        document.getElementById('ui-refs').innerText = state.referrals;
+        document.getElementById('btn-play-lvl').innerText = state.unlockedLevel;
+        document.getElementById('min-wd').innerText = sym + minW;
+        if (document.getElementById('wd-cur')) document.getElementById('wd-cur').innerText = sym;
+        if (document.getElementById('top-wd-amt') && !document.getElementById('payout-amount').value) document.getElementById('top-wd-amt').innerText = minW;
+        document.getElementById('conv-preview').innerText = sym + ((state.gems / 1000) * gemRate()).toFixed(2);
+        if (document.getElementById('rate-label')) document.getElementById('rate-label').innerHTML = 'Rate: <b>1,000 Gems = ' + sym + gemRate().toFixed(2) + '</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.';
+        if (document.getElementById('ref-desc')) document.getElementById('ref-desc').innerHTML = 'Invite friends! When a friend joins &amp; reaches <b>Level 10</b>, you get <b>+1,000 Gems (' + sym + gemRate().toFixed(2) + ')</b> &amp; unlock lifetime withdrawals!';
+        var pm = document.getElementById('payout-method');
+        if (pm && pm.dataset.region !== (isIN() ? 'IN' : 'GLOBAL')) {
+          pm.dataset.region = isIN() ? 'IN' : 'GLOBAL';
+          pm.innerHTML = isIN() ? '<option value="REDEEM">Google Play Redeem Code (₹10 / ₹30)</option><option value="UPI">Mobile Number (UPI Linked) / UPI ID</option>' : '<option value="TRUST_USDT">Trust Wallet — USDT (TRC20)</option><option value="TRUST_TRX">Trust Wallet — Tron (TRX)</option><option value="TRUST_TON">Trust Wallet — TON</option>';
+          updatePayoutPlaceholder();
+        }
+        document.getElementById('lbl-undo').innerText = state.noAdsActive ? 'FREE' : '1 Ad';
+        document.getElementById('lbl-hint').innerText = state.noAdsActive ? 'FREE' : '1 Ad';
+        document.getElementById('no-ads-status').style.display = state.noAdsActive ? 'block' : 'none';
+        document.getElementById('loyalty-card').style.display = (state.firstWithdrawDone && !state.loyaltyClaimed) ? 'block' : 'none';
+        var sGrid = document.getElementById('streak-grid'); sGrid.innerHTML = '';
+        for (var d = 1; d <= 7; d++) sGrid.innerHTML += '<div class="day-box ' + (d <= state.streak ? 'done' : '') + '">D' + d + '<br>+300</div>';
+        renderMap();
+      } catch (err) {
+        alert('UI Error: ' + err.message);
       }
-
-      document.getElementById('lbl-undo').innerText = state.noAdsActive ? 'FREE' : '1 Ad';
-      document.getElementById('lbl-hint').innerText = state.noAdsActive ? 'FREE' : '1 Ad';
-      document.getElementById('no-ads-status').style.display = state.noAdsActive ? 'block' : 'none';
-      document.getElementById('loyalty-card').style.display = (state.firstWithdrawDone && !state.loyaltyClaimed) ? 'block' : 'none';
-      const sGrid = document.getElementById('streak-grid'); sGrid.innerHTML = '';
-      for (let d = 1; d <= 7; d++) sGrid.innerHTML += `<div class="day-box ${d <= state.streak ? 'done' : ''}">D${d}<br>+300</div>`;
-      renderMap();
     }
     updateUI();
     if (!state.welcomeClaimed) {
-      setTimeout(() => {
-        openFomo('🎁 Welcome Bonus!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>+500 Welcome Gems</b>!', 'Watch Ad & Claim', 1, () => {
+      setTimeout(function() {
+        openFomo('🎁 Welcome Bonus!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>+500 Welcome Gems</b>!', 'Watch Ad & Claim', 1, function() {
           state.gems += 500; state.welcomeClaimed = true; saveState(); alert('🎉 +500 Welcome Gems Added!');
-                  });
+        });
       }, 600);
     }
   </script>
