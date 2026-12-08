@@ -542,37 +542,40 @@
     function curSym() { return isIN() ? '₹' : '$'; }
     function gemRate() { return isIN() ? 1.10 : 0.10; }
 
-        function updateUI() {
-      try {
-        var sym = curSym();
-        var minW = isIN() ? (state.firstWithdrawDone ? '30' : '10') : (state.firstWithdrawDone ? '10' : '5');
-        document.getElementById('ui-gems').innerText = state.gems;
-        document.getElementById('ui-wallet').innerText = sym + Number(state.wallet || 0).toFixed(2);
-        document.getElementById('ui-streak').innerText = state.streak;
-        document.getElementById('ui-refs').innerText = state.referrals;
-        document.getElementById('btn-play-lvl').innerText = state.unlockedLevel;
-        document.getElementById('min-wd').innerText = sym + minW;
-        if (document.getElementById('wd-cur')) document.getElementById('wd-cur').innerText = sym;
-        if (document.getElementById('top-wd-amt') && !document.getElementById('payout-amount').value) document.getElementById('top-wd-amt').innerText = minW;
-        document.getElementById('conv-preview').innerText = sym + ((state.gems / 1000) * gemRate()).toFixed(2);
-        if (document.getElementById('rate-label')) document.getElementById('rate-label').innerHTML = 'Rate: <b>1,000 Gems = ' + sym + gemRate().toFixed(2) + '</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.';
-        if (document.getElementById('ref-desc')) document.getElementById('ref-desc').innerHTML = 'Invite friends! When a friend joins &amp; reaches <b>Level 10</b>, you get <b>+1,000 Gems (' + sym + gemRate().toFixed(2) + ')</b> &amp; unlock lifetime withdrawals!';
-        var pm = document.getElementById('payout-method');
-        if (pm && pm.dataset.region !== (isIN() ? 'IN' : 'GLOBAL')) {
-          pm.dataset.region = isIN() ? 'IN' : 'GLOBAL';
-          pm.innerHTML = isIN() ? '<option value="REDEEM">Google Play Redeem Code (₹10 / ₹30)</option><option value="UPI">Mobile Number (UPI Linked) / UPI ID</option>' : '<option value="TRUST_USDT">Trust Wallet — USDT (TRC20)</option><option value="TRUST_TRX">Trust Wallet — Tron (TRX)</option><option value="TRUST_TON">Trust Wallet — TON</option>';
-          updatePayoutPlaceholder();
-        }
-        document.getElementById('lbl-undo').innerText = state.noAdsActive ? 'FREE' : '1 Ad';
-        document.getElementById('lbl-hint').innerText = state.noAdsActive ? 'FREE' : '1 Ad';
-        document.getElementById('no-ads-status').style.display = state.noAdsActive ? 'block' : 'none';
-        document.getElementById('loyalty-card').style.display = (state.firstWithdrawDone && !state.loyaltyClaimed) ? 'block' : 'none';
-        var sGrid = document.getElementById('streak-grid'); sGrid.innerHTML = '';
-        for (var d = 1; d <= 7; d++) sGrid.innerHTML += '<div class="day-box ' + (d <= state.streak ? 'done' : '') + '">D' + d + '<br>+300</div>';
-        renderMap();
-      } catch (err) {
-        alert('UI Error: ' + err.message);
+  function setTxt(id, val) { var el = document.getElementById(id); if (el) el.innerText = val; }
+    function updateUI() {
+      var sym = curSym();
+      var minW = isIN() ? (state.firstWithdrawDone ? '30' : '10') : (state.firstWithdrawDone ? '10' : '5');
+      setTxt('ui-gems', state.gems);
+      setTxt('ui-wallet', sym + Number(state.wallet || 0).toFixed(2));
+      setTxt('ui-streak', state.streak);
+      setTxt('ui-refs', state.referrals);
+      setTxt('btn-play-lvl', state.unlockedLevel);
+      setTxt('min-wd', sym + minW);
+      setTxt('wd-cur', sym);
+      var pa = document.getElementById('payout-amount');
+      if (pa && !pa.value) setTxt('top-wd-amt', minW);
+      setTxt('conv-preview', sym + ((state.gems / 1000) * gemRate()).toFixed(2));
+      var rl = document.getElementById('rate-label');
+      if (rl) rl.innerHTML = 'Rate: <b>1,000 Gems = ' + sym + gemRate().toFixed(2) + '</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.';
+      var rd = document.getElementById('ref-desc');
+      if (rd) rd.innerHTML = 'Invite friends! When a friend joins &amp; reaches <b>Level 10</b>, you get <b>+1,000 Gems (' + sym + gemRate().toFixed(2) + ')</b> &amp; unlock lifetime withdrawals!';
+      var pm = document.getElementById('payout-method');
+      if (pm && pm.dataset.region !== (isIN() ? 'IN' : 'GLOBAL')) {
+        pm.dataset.region = isIN() ? 'IN' : 'GLOBAL';
+        pm.innerHTML = isIN() ? '<option value="REDEEM">Google Play Redeem Code (₹10 / ₹30)</option><option value="UPI">Mobile Number (UPI Linked) / UPI ID</option>' : '<option value="TRUST_USDT">Trust Wallet — USDT (TRC20)</option><option value="TRUST_TRX">Trust Wallet — Tron (TRX)</option><option value="TRUST_TON">Trust Wallet — TON</option>';
+        updatePayoutPlaceholder();
       }
+      setTxt('lbl-undo', state.noAdsActive ? 'FREE' : '1 Ad');
+      setTxt('lbl-hint', state.noAdsActive ? 'FREE' : '1 Ad');
+      var nas = document.getElementById('no-ads-status'); if (nas) nas.style.display = state.noAdsActive ? 'block' : 'none';
+      var lc = document.getElementById('loyalty-card'); if (lc) lc.style.display = (state.firstWithdrawDone && !state.loyaltyClaimed) ? 'block' : 'none';
+      var sGrid = document.getElementById('streak-grid');
+      if (sGrid) {
+        sGrid.innerHTML = '';
+        for (var d = 1; d <= 7; d++) sGrid.innerHTML += '<div class="day-box ' + (d <= state.streak ? 'done' : '') + '">D' + d + '<br>+300</div>';
+      }
+      renderMap();
     }
     updateUI();
     if (!state.welcomeClaimed) {
