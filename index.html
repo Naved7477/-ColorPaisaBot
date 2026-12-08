@@ -434,10 +434,11 @@
           }, 'Skip', () => switchTab('map'), true);
         } else {
           const forcedAd = state.noAdsActive ? 0 : 1;
-          openFomo(
-            `🎉 Level ${currentPlayingLevel} Complete!`,
-            `You earned <b>+${earnedGems} Gems 💎</b>! Ready for next level?`,
-            `Next Level (${nextLvl}) ➡️`,
+                    openFomo(
+            '🎉 Level ' + currentPlayingLevel + ' Complete!',
+            'You earned <b>+' + earnedGems + ' Gems 💎</b>! Ready for next level?',
+            'Next Level (' + nextLvl + ') ➡️',
+                      
             forcedAd,
             () => startLevel(nextLvl),
             'Main Menu',
