@@ -62,11 +62,11 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    const bottomMenu = {
+        const bottomMenu = {
       keyboard: [
         [{ text: '🎮 Play Game', web_app: { url: WEBAPP_URL + '?uid=' + chatId } }],
-        [{ text: '💳 Transaction History' }, { text: '👥 Refer and Earn' }],
-        [{ text: '📜 Rules' }, { text: '🎧 Customer Support' }]
+        [{ text: '📜 Rules' }, { text: '👥 Refer and Earn' }],
+        [{ text: '🎧 Customer Support' }]
       ],
       resize_keyboard: true,
       is_persistent: true
@@ -83,23 +83,29 @@ export default async function handler(req, res) {
           });
         }
       }
-      const welcome = '🧪 <b>Welcome to Color Sort Puzzle!</b>\n\n🎨 Sort colorful liquids, master levels, and collect exciting rewards!\n💎 <b>1,000 Gems = ₹1.10 / $0.10</b>\n🎁 <b>Level 5 Mega Bonus: ₹5.00 / $1.50!</b>\n\n👇 Tap <b>🎮 Play Game</b> below to start playing!';
+      const welcome = '🧪 <b>Welcome to Color Sort Puzzle!</b>\n\n' +
+        '• 🎨 <b>Brain Puzzle:</b> Sort colorful liquids & master 100+ fun levels!\n' +
+        '• 💎 <b>Gems Rate:</b> 1,000 Gems = ₹1.10 (India) / $0.10 (Global)\n' +
+        '• 🎁 <b>Level 5 Mega Bonus:</b> ₹5.00 (India) / $1.50 (Global) + Daily Streak!\n' +
+        '• ⚡ <b>Fast Payouts:</b> UPI & Google Play Redeem Code (India) | Trust Wallet USDT/TRX/TON (Global)\n\n' +
+        '👇 Tap <b>🎮 Play Game</b> below to start playing now!';
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: welcome, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '👥 Refer and Earn') {
       const refLink = 'https://' + 't.me/ColorPaisaBot?start=ref_' + chatId;
-      const reply = '👥 <b>Refer & Earn (+1,000 Gems)</b>\n\nShare your invite link with friends. When a friend joins and reaches <b>Level 10</b>, you get <b>+1,000 Gems</b> and unlock lifetime withdrawals!\n\n🔗 <b>Your Invite Link:</b>\n' + refLink;
+      const reply = '👥 <b>Refer & Earn (+1,000 Gems)</b>\n\n' +
+        'Share your invite link with friends! When a friend joins & reaches <b>Level 10</b>, you get <b>+1,000 Gems (₹1.10 / $0.10)</b> & unlock lifetime withdrawals!\n\n' +
+        '🔗 <b>Your Invite Link:</b>\n' + refLink;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '📜 Rules') {
       const reply = '📜 <b>Color Sort Puzzle — Official Rules</b>\n\n' +
-        '• <b>1 Active Referral (Level 10+)</b> is mandatory once to unlock <b>Lifetime Withdrawals</b>.\n' +
-        '• <b>India (₹):</b> Level 5 Bonus ₹5 • Min Withdraw ₹10 (1st) / ₹30 (2nd) via <b>Google Play Redeem Code / UPI</b>.\n' +
-        '• <b>Global ($):</b> Level 5 Bonus $1.50 • Min Withdraw $5 (1st) / $10 (2nd) via <b>Trust Wallet (USDT / TRX / TON)</b>.\n' +
-        '• Multiple accounts or VPN abuse will result in disqualification.';
+        '• 🧩 <b>Levels & Gems:</b> Complete water sort levels to earn Gems & unlock Jackpot milestones every 5 levels!\n' +
+        '• 🔥 <b>7-Day Streak:</b> Claim +300 Bonus Gems daily.\n' +
+        '• 🏆 <b>Level 5 Mega Bonus:</b> Instant ₹5.00 (India) / $1.50 (Global) Cash Bonus!\n' +
+        '• 👥 <b>1 Active Referral (Level 10+):</b> Mandatory once to unlock <b>Lifetime Withdrawals</b>.\n' +
+        '• 💸 <b>Withdrawal:</b> Min ₹10 (1st) / ₹30 (2nd) via UPI or Google Play Redeem Code (India) • Min $5 (1st) / $10 (2nd) via Trust Wallet USDT/TRX/TON (Global).';
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
-    } else if (text === '💳 Transaction History') {
-      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: '💳 <b>Transaction History</b>\n\nAll verified payouts are processed within 24 hours. Check your Wallet inside the game for live status!', parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '🎧 Customer Support') {
-      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: '🎧 <b>Customer Support</b>\n\nNeed help with gameplay or payouts? Message ' + SUPPORT_USER, parse_mode: 'HTML', reply_markup: bottomMenu }) });
+      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: '🎧 <b>Customer Support</b>\n\nNeed help with gameplay or payouts? Contact our official support:\n👉 ' + SUPPORT_USER, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     }
   }
   return res.status(200).json({ ok: true });
