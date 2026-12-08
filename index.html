@@ -172,8 +172,7 @@
           <button class="btn-gold" onclick="claimPostPayoutLoyalty()">📺 Watch 2 Ads &amp; Claim +500 Gems</button>
         </div>
       </div>
-      
-  </div>
+    </div>
   <div class="play-dock" id="play-dock">
     <button class="btn-candy-play" onclick="startLevel(state.unlockedLevel)">Play Level <span id="btn-play-lvl">1</span></button>
   </div>
@@ -530,7 +529,7 @@
     if (!state.regionLocked) {
       state.region = isIndiaTZ ? 'IN' : 'GLOBAL';
       state.regionLocked = true;
-      fetch('https://ipapi.co').then(r => r.json()).then(d => {
+      fetch('https://ipapi.co/json/').then(r => r.json()).then(d => {
         if (d && d.country_code) {
           state.region = (d.country_code === 'IN' || isIndiaTZ) ? 'IN' : 'GLOBAL';
           saveState(); updateUI();
