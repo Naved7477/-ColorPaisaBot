@@ -128,12 +128,12 @@
       <div class="card">
         <h3>🚫 No Forced Ads (3 Days)</h3>
         <p>Removes level-end forced ads & makes <b>Undo & Hint FREE</b>. Optional 10-sec FOMO reward popups stay active!</p>
-        <button class="btn-gold" onclick="buyNoAds(15, 3)">Buy with Game Wallet — ₹15.00</button>
+        <button class="btn-gold" onclick="buyNoAds(15, 3)">Buy with Game Wallet — <span id="shop-p1">₹15.00</span></button>
       </div>
       <div class="card">
         <h3>👑 VIP No Forced Ads (7 Days)</h3>
           <p>7 days of smooth gameplay without level-end forced ads + <b>10 Free Hints & Undo</b>! Optional 10-sec FOMO reward popups stay active.</p>
-        <button class="btn-gold" onclick="buyNoAds(29, 7)">Buy with Game Wallet — ₹29.00</button>
+        <button class="btn-gold" onclick="buyNoAds(29, 7)">Buy with Game Wallet — <span id="shop-p2">₹29.00</span></button>
       </div>
       <div class="card" id="no-ads-status" style="display:none; border-color:#10b981;">
         <h3 style="color:#34d399;">✅ No-Ads Pass Active!</h3>
@@ -470,11 +470,14 @@
       if (state.lastStreakDate === today) return alert('Already claimed today! Come back tomorrow.');
       showMonetagAd(1, () => { state.streak = (state.streak % 7) + 1; state.lastStreakDate = today; state.gems += 300; saveState(); alert('🔥 +300 Streak Gems Added!'); });
     }
-        function buyNoAds(cost, days) {
-      if (!isIN()) return alert('Available in India ₹ mode only.');
-      if (state.wallet < cost) return alert('Insufficient Wallet Balance! You need ₹' + cost + '.00.');
-      state.wallet -= cost; state.noAdsActive = true; saveState(); alert('✅ ' + days + '-Day No Forced Ads Pass Activated!');
-        }
+            function buyNoAds(cost, days) {
+      var realCost = isIN() ? cost : (days === 3 ? 3 : 10);
+      if (state.wallet < realCost) return alert('Insufficient Wallet Balance! You need ' + curSym() + realCost.toFixed(2) + '.');
+      state.wallet = Number((state.wallet - realCost).toFixed(2));
+      state.noAdsActive = true;
+      saveState();
+      alert('✅ ' + days + '-Day No Forced Ads Pass Activated!');
+            }
     function convertGems() {
       if (state.gems <= 0) return alert('Play levels to earn Gems first!');
       showMonetagAd(1, () => { const earned = (state.gems / 1000) * gemRate(); state.wallet = Number(((state.wallet || 0) + earned).toFixed(2)); state.gems = 0; saveState(); alert(`✅ Converted to ${curSym()}${earned.toFixed(2)}!`); });
@@ -555,6 +558,9 @@
       setTxt('wd-cur', sym);
       var pa = document.getElementById('payout-amount');
       if (pa && !pa.value) setTxt('top-wd-amt', minW);
+            setTxt('shop-p1', isIN() ? '₹15.00' : '$3.00');
+      setTxt('shop-p2', isIN() ? '₹29.00' : '$10.00');
+      if (pa) pa.placeholder = 'Enter Amount (e.g. ' + minW + ')';
       setTxt('conv-preview', sym + ((state.gems / 1000) * gemRate()).toFixed(2));
       var rl = document.getElementById('rate-label');
       if (rl) rl.innerHTML = 'Rate: <b>1,000 Gems = ' + sym + gemRate().toFixed(2) + '</b> (+10% Instant Conversion Bonus!). Convert any amount anytime.';
