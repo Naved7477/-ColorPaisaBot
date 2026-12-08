@@ -4,11 +4,11 @@ module.exports = async function handler(req, res) {
 
   const BOT_TOKEN = process.env.BOT_TOKEN;
   const ADMIN_ID = String(process.env.ADMIN_ID || '8219259239');
-  const WEBAPP_URL = 'https://' + 'colorpaisabot07.vercel.app';
+  const WEBAPP_URL = 'https://' + 'colorsortpuzzle07.vercel.app';
   const FIREBASE_URL = 'https://' + 'colourpaisabot-default-rtdb.asia-southeast1.firebasedatabase.app';
   const tgApi = 'https://' + 'api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
 
-  if (req.method !== 'POST') return res.status(200).send('Color Paisa Bot Active!');
+  if (req.method !== 'POST') return res.status(200).send('Color Sort Puzzle Active!');
 
   const body = req.body || {};
 
