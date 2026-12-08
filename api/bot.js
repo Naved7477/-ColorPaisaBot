@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: body.message.chat.id,
-          <b>Color Sort Puzzle — Under Maintenance</b>
+          text: '🛠️ <b>Color Sort Puzzle — Under Maintenance</b>\n\nWe are upgrading our servers. Please check back shortly!',
           parse_mode: 'HTML',
           reply_markup: { remove_keyboard: true }
         })
