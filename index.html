@@ -538,7 +538,7 @@
       }).catch(() => {});
       saveState();
     }
-    function isIN() { return (state.region || 'IN') === 'IN'; }
+    function isIN() { return location.search.indexOf('preview=global') !== -1 ? false : (state.region || 'IN') === 'IN'; }
     function curSym() { return isIN() ? '₹' : '$'; }
     function gemRate() { return isIN() ? 1.10 : 0.10; }
 
