@@ -84,29 +84,24 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      const welcome = `🧪 <b>Welcome to Color Paisa!</b>\n\n🎨 Sort colors, complete levels, and earn real rewards!\n💎 <b>1,000 Gems = ₹1.00</b>\n🎁 Complete <b>Level 5</b> for a <b>₹5.00 Cash Bonus</b>!\n\n👇 Tap <b>🎮 Play Game</b> below to start earning!`;
+            const welcome = '🧪 <b>Welcome to Color Sort Puzzle!</b>\n\n🎨 Sort colorful liquids, master levels, and collect exciting rewards!\n💎 <b>1,000 Gems = ₹1.10 / $0.10</b>\n🎁 <b>Level 5 Mega Bonus: ₹5.00 / $1.50!</b>\n\n👇 Tap <b>🎮 Play Game</b> below to start playing!';
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: welcome, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '👥 Refer and Earn') {
       const refLink = 'https://' + 't.me/ColorPaisaBot?start=ref_' + chatId;
-      const reply = `👥 <b>Refer & Earn (+1,000 Gems)!</b>\n\nShare your invite link with friends. When a friend joins & reaches <b>Level 10</b>, you earn <b>+1,000 Gems (₹1.00)</b> & unlock lifetime withdrawals (2 active referrals required)!\n\n🔗 <b>Your Invite Link:</b>\n<code>${refLink}</code>`;
+      const reply = '👥 <b>Refer & Earn (+1,000 Gems)</b>\n\nShare your invite link with friends. When a friend joins and reaches <b>Level 10</b>, you get <b>+1,000 Gems</b> and unlock lifetime withdrawals!\n\n🔗 <b>Your Invite Link:</b>\n' + refLink;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '📜 Rules') {
-      const reply = `📜 <b>Color Paisa — Official Rules</b>\n\n` +
-        `🚨 <b><u>IMPORTANT REFERRAL RULE:</u></b>\n` +
-        `👉 <b>2 Active Referrals (reaching Level 10+)</b> are mandatory once to unlock <b>Lifetime Withdrawals</b>!\n` +
-        `👉 Every valid referral gives you <b>+1,000 Gems (₹1.00)</b> instantly.\n\n` +
-        `💎 <b>Conversion:</b> 1,000 Gems = ₹1.00 (+10% Bonus).\n` +
-        `💸 <b>Minimum Payout:</b> ₹10 (First time), then ₹30+.\n` +
-        `🚫 <b>Anti-Cheat:</b> Multiple/fake accounts on the same device will be permanently banned.`;
+      const reply = '📜 <b>Color Sort Puzzle — Official Rules</b>\n\n' +
+        '• <b>1 Active Referral (Level 10+)</b> is mandatory once to unlock <b>Lifetime Withdrawals</b>.\n' +
+        '• <b>India (₹):</b> Level 5 Bonus ₹5 • Min Withdraw ₹10 (1st) / ₹30 (2nd) via <b>Google Play Redeem Code / UPI</b>.\n' +
+        '• <b>Global ($):</b> Level 5 Bonus $1.50 • Min Withdraw $5 (1st) / $10 (2nd) via <b>Trust Wallet (USDT / TRX / TON)</b>.\n' +
+        '• Multiple accounts or VPN abuse will result in disqualification.';
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '💳 Transaction History') {
-      const reply = `💳 <b>Transaction History</b>\n\nOpen <b>🎮 Play Game</b> and check the <b>Wallet</b> tab to view your Gems, convert to cash, or withdraw via UPI / Google Play Redeem Code!`;
-      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
+      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: '💳 <b>Transaction History</b>\n\nAll verified payouts are processed within 24 hours. Check your Wallet inside the game for live status!', parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '🎧 Customer Support') {
-      const reply = `🎧 <b>Customer Support</b>\n\nNeed help with payouts or referrals? Contact our official support team: ${SUPPORT_USER}`;
-      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
+      await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: '🎧 <b>Customer Support</b>\n\nNeed help with gameplay or payouts? Message ' + SUPPORT_USER, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     }
   }
-
   return res.status(200).json({ ok: true });
 };
