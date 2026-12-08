@@ -30,14 +30,14 @@ module.exports = async function handler(req, res) {
   }
 
   if (body.type === 'withdraw') {
-    const userMsg = `⏳ <b>Withdrawal Request Sent!</b>\n\n💰 <b>Amount:</b> ₹${body.amount}\n💳 <b>Method:</b> ${body.method}\n🆔 <b>Details:</b> <code>${body.payoutId}</code>\n\n🔍 <b>Status:</b> Under Verification (24–48 hours). You will receive an official receipt here once paid!`;
+    const userMsg = '⏳ <b>Withdrawal Request Sent!</b>\n\n💰 <b>Amount:</b> ' + body.amount + '\n🏦 <b>Method:</b> ' + body.method + '\n🆔 <b>Details:</b> ' + body.upi + '\n\n✅ Your request is being verified and will be credited within 24 hours!';
     await fetch(tgApi, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: body.userId, text: userMsg, parse_mode: 'HTML' })
     });
 
-    const adminMsg = `🚨 <b>NEW WITHDRAWAL REQUEST!</b>\n\n👤 <b>User:</b> ${body.name} (<code>${body.userId}</code>)\n💰 <b>Amount:</b> ₹${body.amount}\n💳 <b>Method:</b> ${body.method}\n🆔 <b>ID:</b> <code>${body.payoutId}</code>\n\n✅ To send paid receipt, reply:\n<code>/pay ${body.userId} ${body.amount}</code>`;
+    const adminMsg = '🚨 <b>NEW WITHDRAWAL REQUEST!</b>\n\n👤 <b>User:</b> ' + body.name + ' (<code>' + body.userId + '</code>)\n💰 <b>Amount:</b> ' + body.amount + '\n🏦 <b>Method:</b> ' + body.method + '\n🆔 <b>Details:</b> <code>' + body.upi + '</code>\n\n👉 Verify in Firebase & reply:\n<code>/pay ' + body.userId + ' ' + body.amount + '</code>';
     await fetch(tgApi, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -53,18 +53,18 @@ module.exports = async function handler(req, res) {
     if (chatId === ADMIN_ID && text.startsWith('/pay ')) {
       const parts = text.split(' ');
       const targetId = parts.slice(1, 2).join('');
-      const paidAmt = parts.slice(2, 3).join('') || '10';
+      const paidAmt = parts.slice(2, 3).join('') || '₹10';
       if (targetId) {
-        const receipt = `✅ <b>Withdrawal Verified & Paid!</b>\n\n🆔 <b>User ID:</b> <code>${targetId}</code>\n💰 <b>Amount Paid:</b> ₹${paidAmt}\n🎉 Thank you for playing <b>Color Paisa</b>! Keep sorting & earning!`;
+        const receipt = '✅ <b>Withdrawal Verified & Paid!</b>\n\n🆔 <b>User ID:</b> <code>' + targetId + '</code>\n💰 <b>Amount Paid:</b> ' + paidAmt + '\n⚡ <b>Status:</b> Completed\n\nThank you for playing <b>Color Sort Puzzle</b>!';
         await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: targetId, text: receipt, parse_mode: 'HTML' }) });
-        await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: ADMIN_ID, text: `✅ Paid receipt sent to <code>${targetId}</code> for ₹${paidAmt}!`, parse_mode: 'HTML' }) });
+        await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: ADMIN_ID, text: '✅ Receipt sent to ' + targetId, parse_mode: 'HTML' }) });
       }
       return res.status(200).json({ ok: true });
     }
 
     const bottomMenu = {
       keyboard: [
-        [{ text: '🎮 Play Game', web_app: { url: `${WEBAPP_URL}?uid=${chatId}` } }],
+        [{ text: '🎮 Play Game', web_app: { url: WEBAPP_URL + '?uid=' + chatId } }],
         [{ text: '💳 Transaction History' }, { text: '👥 Refer and Earn' }],
         [{ text: '📜 Rules' }, { text: '🎧 Customer Support' }]
       ],
@@ -77,14 +77,13 @@ module.exports = async function handler(req, res) {
       if (refCode.startsWith('ref_')) {
         const referrerId = refCode.slice(4);
         if (referrerId && referrerId !== chatId) {
-          await fetch(`${FIREBASE_URL}/users/${chatId}/referredBy.json`, {
+          await fetch(FIREBASE_URL + '/users/' + chatId + '/referredBy.json', {
             method: 'PUT',
             body: JSON.stringify(referrerId)
           });
         }
       }
-
-            const welcome = '🧪 <b>Welcome to Color Sort Puzzle!</b>\n\n🎨 Sort colorful liquids, master levels, and collect exciting rewards!\n💎 <b>1,000 Gems = ₹1.10 / $0.10</b>\n🎁 <b>Level 5 Mega Bonus: ₹5.00 / $1.50!</b>\n\n👇 Tap <b>🎮 Play Game</b> below to start playing!';
+      const welcome = '🧪 <b>Welcome to Color Sort Puzzle!</b>\n\n🎨 Sort colorful liquids, master levels, and collect exciting rewards!\n💎 <b>1,000 Gems = ₹1.10 / $0.10</b>\n🎁 <b>Level 5 Mega Bonus: ₹5.00 / $1.50!</b>\n\n👇 Tap <b>🎮 Play Game</b> below to start playing!';
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: welcome, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '👥 Refer and Earn') {
       const refLink = 'https://' + 't.me/ColorPaisaBot?start=ref_' + chatId;
