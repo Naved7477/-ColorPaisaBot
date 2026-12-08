@@ -418,11 +418,11 @@
           }).catch(() => {});
         }
 
-                if (currentPlayingLevel === 5 && !state.lvl5CashClaimed) {
+                        if (currentPlayingLevel === 5 && !state.lvl5CashClaimed) {
           const bAmt = isIN() ? '₹5.00' : '$1.50';
           const bVal = isIN() ? 5 : 1.50;
-          openFomo('🏆 Level 5 Mega Reward!', `Watch <b>1 Short Ad</b> within 10s to claim <b>${bAmt} Cash Bonus</b>!`, `Claim ${bAmt}`, 1, () => {
-            showMonetagAd(1, () => { state.wallet = Number(((state.wallet || 0) + bVal).toFixed(2)); state.lvl5CashClaimed = true; saveState(); alert(`🎉 ${bAmt} Added to Wallet!`); switchTab('map'); });
+          openFomo('🏆 Level 5 Mega Reward!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>' + bAmt + ' Cash Bonus</b>!', 'Claim ' + bAmt, 1, () => {
+            showMonetagAd(1, () => { state.wallet = Number(((state.wallet || 0) + bVal).toFixed(2)); state.lvl5CashClaimed = true; saveState(); alert('🎉 ' + bAmt + ' Added to Wallet!'); switchTab('map'); });
           }, 'Skip', () => switchTab('map'), true);
         } else if (currentPlayingLevel % 50 === 0) {
           openFomo('🏆 50-Level Milestone!', 'Watch <b>2 Ads</b> within 10s to claim <b>+300 Bonus Gems</b>!', 'Claim +300 Gems', 2, () => {
@@ -470,11 +470,11 @@
       if (state.lastStreakDate === today) return alert('Already claimed today! Come back tomorrow.');
       showMonetagAd(1, () => { state.streak = (state.streak % 7) + 1; state.lastStreakDate = today; state.gems += 300; saveState(); alert('🔥 +300 Streak Gems Added!'); });
     }
-    function buyNoAds(cost, days) {
+        function buyNoAds(cost, days) {
       if (!isIN()) return alert('Available in India ₹ mode only.');
-      if (state.wallet < cost) return alert(`Insufficient Wallet Balance! You need ₹${cost}.00.`);
-      state.wallet -= cost; state.noAdsActive = true; saveState(); alert(`✅ ${days}-Day No Forced Ads Pass Activated!`);
-    }
+      if (state.wallet < cost) return alert('Insufficient Wallet Balance! You need ₹' + cost + '.00.');
+      state.wallet -= cost; state.noAdsActive = true; saveState(); alert('✅ ' + days + '-Day No Forced Ads Pass Activated!');
+        }
     function convertGems() {
       if (state.gems <= 0) return alert('Play levels to earn Gems first!');
       showMonetagAd(1, () => { const earned = (state.gems / 1000) * gemRate(); state.wallet = Number(((state.wallet || 0) + earned).toFixed(2)); state.gems = 0; saveState(); alert(`✅ Converted to ${curSym()}${earned.toFixed(2)}!`); });
