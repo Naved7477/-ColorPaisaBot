@@ -350,43 +350,49 @@
       return bottles[to].length === 0 || bottles[from][bottles[from].length - 1] === bottles[to][bottles[to].length - 1];
     }
 
-    function spawnSprinkles(bottleIdx) {
+        function spawnSprinkles(bottleIdx) {
       const el = document.getElementById('bottle-el-' + bottleIdx);
       if (!el) return;
       const rect = el.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-      const sparkColors = ['#fbbf24', '#fde047', '#ffffff', '#f43f5e', '#f472b6'];
-      for (let i = 0; i < 24; i++) {
+      const sparkColors = ['#fbbf24', '#fde047', '#ffffff', '#f43f5e', '#34d399'];
+      for (let i = 0; i < 8; i++) {
         const sp = document.createElement('div');
-        sp.className = 'sparkle'; sp.style.left = cx + 'px'; sp.style.top = cy + 'px'; sp.style.background = sparkColors[i % sparkColors.length];
-        const angle = (Math.PI * 2 * i) / 24, dist = 45 + Math.random() * 55;
+        sp.className = 'sparkle'; sp.style.left = cx + 'px'; sp.style.top = cy + 'px'; sp.style.background = sparkColors[i % 5];
+        const angle = (Math.PI * 2 * i) / 8, dist = 35 + Math.random() * 35;
         sp.style.setProperty('--dx', Math.cos(angle) * dist + 'px'); sp.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-        document.body.appendChild(sp); setTimeout(() => sp.remove(), 850);
+        document.body.appendChild(sp); setTimeout(() => { if (sp.parentNode) sp.remove(); }, 650);
       }
     }
 
     function animatePourAndExecute(fromIdx, toIdx) {
       isAnimating = true;
-      const fromEl = document.getElementById('bottle-el-' + fromIdx), toEl = document.getElementById('bottle-el-' + toIdx);
-      const color = bottles[fromIdx][bottles[fromIdx].length - 1];
-      const fRect = fromEl.getBoundingClientRect(), tRect = toEl.getBoundingClientRect();
-             const pourFromLeft = fRect.left < tRect.left;
-      fromEl.classList.remove('selected'); fromEl.classList.add('pouring');
-      fromEl.style.transform = `translate(${(tRect.left + (pourFromLeft ? -42 : 42)) - fRect.left}px, ${(tRect.top - 52) - fRect.top}px) rotate(${pourFromLeft ? 68 : -68}deg)`;
-      setTimeout(() => {
-        const stream = document.createElement('div');
-        stream.className = 'pour-stream'; stream.style.background = color;
-        stream.style.left = (tRect.left + tRect.width / 2 - 3) + 'px'; stream.style.top = (tRect.top - 18) + 'px'; stream.style.height = '65px';
-        document.body.appendChild(stream);
-
+      const safetyTimer = setTimeout(() => { isAnimating = false; }, 1200);
+      try {
+        const fromEl = document.getElementById('bottle-el-' + fromIdx), toEl = document.getElementById('bottle-el-' + toIdx);
+        if (!fromEl || !toEl) { clearTimeout(safetyTimer); isAnimating = false; return; }
+        const color = bottles[fromIdx][bottles[fromIdx].length - 1];
+        const fRect = fromEl.getBoundingClientRect(), tRect = toEl.getBoundingClientRect();
+        const pourFromLeft = fRect.left < tRect.left;
+        fromEl.classList.remove('selected'); fromEl.classList.add('pouring');
+        fromEl.style.transform = `translate(${(tRect.left + (pourFromLeft ? -42 : 42)) - fRect.left}px, ${(tRect.top - 32) - fRect.top}px) rotate(${pourFromLeft ? 58 : -58}deg)`;
         setTimeout(() => {
-          stream.remove(); fromEl.style.transform = ''; fromEl.classList.remove('pouring');
-          moveHistory.push(JSON.parse(JSON.stringify(bottles)));
-          while (canPour(fromIdx, toIdx) && bottles[fromIdx][bottles[fromIdx].length - 1] === color) bottles[toIdx].push(bottles[fromIdx].pop());
-          selectedBottle = null; isAnimating = false; renderBottles();
-          if (isBottleCompleted(bottles[toIdx])) spawnSprinkles(toIdx);
-          checkWin();
-        }, 320);
-      }, 260);
+          const stream = document.createElement('div');
+          stream.className = 'pour-stream'; stream.style.background = color;
+          stream.style.left = ((tRect.left + tRect.width / 2 - 3)) + 'px'; stream.style.top = ((tRect.top - 18)) + 'px'; stream.style.height = '85px';
+          document.body.appendChild(stream);
+          setTimeout(() => {
+            if (stream.parentNode) stream.remove();
+            fromEl.style.transform = ''; fromEl.classList.remove('pouring');
+            moveHistory.push(JSON.parse(JSON.stringify(bottles)));
+            while (canPour(fromIdx, toIdx) && bottles[fromIdx][bottles[fromIdx].length - 1] === color) bottles[toIdx].push(bottles[fromIdx].pop());
+            selectedBottle = null; isAnimating = false; clearTimeout(safetyTimer); renderBottles();
+            if (isBottleCompleted(bottles[toIdx])) spawnSprinkles(toIdx);
+            checkWin();
+          }, 280);
+        }, 220);
+      } catch (e) {
+        clearTimeout(safetyTimer); isAnimating = false; renderBottles();
+      }
     }
 
     function onBottleClick(idx) {
@@ -394,7 +400,8 @@
       if (selectedBottle === null) { if (bottles[idx].length > 0) { selectedBottle = idx; renderBottles(); } }
       else if (canPour(selectedBottle, idx)) animatePourAndExecute(selectedBottle, idx);
       else { selectedBottle = (selectedBottle === idx) ? null : idx; renderBottles(); }
-    }
+          }
+       
 
     function checkWin() {
       if (!bottles.every(b => b.length === 0 || isBottleCompleted(b))) return;
