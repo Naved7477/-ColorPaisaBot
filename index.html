@@ -590,13 +590,9 @@
       renderMap();
     }
     updateUI();
-    if (!state.welcomeClaimed) {
-      setTimeout(function() {
-        openFomo('🎁 Welcome Bonus!', 'Watch <b>1 Short Ad</b> within 10s to claim <b>+500 Welcome Gems</b>!', 'Watch Ad & Claim', 1, function() {
-          state.gems += 500; state.welcomeClaimed = true; saveState(); alert('🎉 +500 Welcome Gems Added!');
-        });
-      }, 600);
-    }
+        if (!state.welcomeClaimed) { state.gems += 500; state.welcomeClaimed = true; updateUI(); saveState(); }
+       
+      
   </script>
 </body>
 </html>
