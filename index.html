@@ -209,7 +209,6 @@
     function saveState() {
       localStorage.setItem('colorPaisaState', JSON.stringify(state));
       updateUI();
-      if (uid.startsWith('guest_') && state.unlockedLevel <= 1 && !state.welcomeClaimed && state.gems === 0) return;
       fetch(`${DB_URL}/users/${uid}.json`, { method: 'PATCH', body: JSON.stringify(state) }).catch(() => {});
     }
 
