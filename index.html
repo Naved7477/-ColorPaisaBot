@@ -591,6 +591,7 @@
     }
     updateUI();
         if (!state.welcomeClaimed) { state.gems += 500; state.welcomeClaimed = true; updateUI(); saveState(); }
+          if (state.unlockedLevel === 1) startLevel(1);
        
       
   </script>
