@@ -93,7 +93,7 @@ export default async function handler(req, res) {
     } else if (text === '👥 Refer and Earn') {
       const refLink = 'https://' + 't.me/ColorPaisaBot?start=ref_' + chatId;
       const reply = '👥 <b>Refer & Earn (+1,000 Gems)</b>\n\n' +
-        'Share your invite link with friends! When a friend joins & reaches <b>Level 10</b>, you get <b>+1,000 Gems (₹1.10 / $0.10)</b> & unlock lifetime withdrawals!\n\n' +
+        'Share your invite link with friends! When a friend joins & reaches <b>Level 10</b>, you get <b>+1,000 Gems [₹1.10 India / $0.10 Global]</b> & unlock lifetime withdrawals!\n\n' +
         '🔗 <b>Your Invite Link:</b>\n' + refLink;
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '📜 Rules') {
@@ -101,7 +101,7 @@ export default async function handler(req, res) {
         '• 🧩 <b>Levels & Gems:</b> Complete water sort levels to earn Gems & unlock Jackpot milestones every 5 levels!\n' +
         '• 🔥 <b>7-Day Streak:</b> Claim +300 Bonus Gems daily.\n' +
         '• 🏆 <b>Level 5 Mega Bonus:</b> Instant ₹5.00 (India) / $1.50 (Global) Cash Bonus!\n' +
-        '• 👥 <b>1 Active Referral (Level 10+):</b> Mandatory once to unlock <b>Lifetime Withdrawals</b>.\n' +
+        '• 👥 <b>2 Active Referral (Level 10+):</b> Mandatory once to unlock <b>Lifetime Withdrawals</b>.\n' +
         '• 💸 <b>Withdrawal:</b> Min ₹10 (1st) / ₹30 (2nd) via UPI or Google Play Redeem Code (India) • Min $5 (1st) / $10 (2nd) via Trust Wallet USDT/TRX/TON (Global).';
       await fetch(tgApi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: reply, parse_mode: 'HTML', reply_markup: bottomMenu }) });
     } else if (text === '🎧 Customer Support') {
