@@ -157,7 +157,7 @@
         </div>
         <div style="background:linear-gradient(90deg,#1f1147,#3c2673);color:#fbbf24;font-size:12px;font-weight:800;padding:8px;border-radius:10px;text-align:center;margin-bottom:14px;">⚡ Instant Payout • 24/7 Active</div>
         <h3 style="color:#0f172a;font-size:18px;font-weight:900;margin-bottom:4px;">Redeem Your Reward</h3>
-        <p style="color:#475569;font-size:12px;margin-bottom:12px;">Requires <b>1 Active Referral (Level 10+)</b> once for lifetime unlimited withdrawals.</p>
+        <p style="color:#475569;font-size:12px;margin-bottom:12px;">Requires <b>2 Active Referral (Level 10+)</b> once for lifetime unlimited withdrawals.</p>
         <div style="border:2px solid #5b37b0;border-radius:16px;padding:12px;margin-bottom:14px;background:#f8fafc;">
           <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:5px;">💵 Enter Withdrawal Amount</div>
           <input type="number" id="payout-amount" placeholder="Enter Amount (e.g. 10)" oninput="const v=this.value;document.getElementById('top-wd-amt').innerText=v?v:(isIN()?(state.firstWithdrawDone?'30':'10'):(state.firstWithdrawDone?'10':'5'));" style="background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1;font-weight:800;margin-bottom:10px;" />
@@ -504,12 +504,12 @@
     }
     function requestWithdraw() {
       const minInit = isIN() ? (state.firstWithdrawDone ? 30 : 10) : (state.firstWithdrawDone ? 10 : 5);
-      const reqRefs = 1;
+      const reqRefs = 2;
       const amt = Number(document.getElementById('payout-amount').value);
       const id = document.getElementById('payout-id').value.trim();
       const method = document.getElementById('payout-method').value;
 
-      if (state.referrals < reqRefs) return alert('Invite at least 1 active friend (Level 10+) once to unlock lifetime withdrawals!');
+      if (state.referrals < reqRefs) return alert('Invite at least 2 active friend (Level 10+) once to unlock lifetime withdrawals!');
       if (!amt || isNaN(amt) || amt < minInit) return alert(`Minimum withdrawal is ${curSym()}${minInit}!`);
       if (amt > state.wallet) return alert(`Insufficient Wallet Balance! You only have ${curSym()}${Number(state.wallet).toFixed(2)}.`);
       if (!id) return alert('Please enter your payout details!');
